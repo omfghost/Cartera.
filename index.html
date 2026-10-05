@@ -13,8 +13,6 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Cartera</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>:root{
   --bg:#07101f;--bg2:#0c1828;--card:#121f33;--card2:#16263d;--line:#243752;
   --c:#22d3ee;--c2:#8b7cff;--g:#34e89e;--r:#ff6b7a;--gold:#ffd54a;
@@ -688,6 +686,245 @@ input,select,button,textarea{font-family:inherit}
 .tax-preset:active{transform:scale(0.95)}
 .tax-preset.on{background:rgba(34,150,235,.16);border-color:rgba(34,150,235,.5);color:var(--c2)}
 .tax-note{font-size:11px;color:var(--w2);line-height:1.7;background:var(--bg2);border-radius:9px;padding:11px 13px}
+
+/* ══════════════ v13 · capa visual ══════════════ */
+:root{
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --up:#34e89e;--down:#ff6b7a;
+  --card:#111d30;--card2:#15233a;--line:#22344f;--line2:#1a2a42;
+}
+/* Una sola familia tipográfica (la del sistema: SF Pro en iPhone). Más legible,
+   más estrecha que la monoespaciada y sin descargar fuentes. */
+body,body *{font-family:var(--font)!important}
+body{letter-spacing:-.005em}
+.sv,.amv,.csum-val,.dvl,.dpc,.opam,.ybv,.afin,.agn,.apc,.acard-val,.acard-val-sm,.qo-s1,.qo-s2{font-variant-numeric:tabular-nums}
+.sl,.ybl2,.aml,.csum-lbl,.sec{letter-spacing:.07em!important}
+.sec{font-size:11.5px;font-weight:650;color:var(--w2);padding:18px 2px 8px}
+
+/* ── Cabecera ── */
+.hdr-in{padding:8px 16px 4px}
+.hbts{gap:7px}
+.hbt{width:36px;height:36px;border-radius:11px;background:var(--card);border-color:var(--line)}
+.hbt-add{background:var(--c);border-color:var(--c);color:#04121f}
+.hbt-add:active{background:#5fe3f5}
+.sync-s{display:flex;align-items:center;gap:7px;padding:3px 16px 8px;font-size:11.5px;color:var(--w2);letter-spacing:0;cursor:pointer;min-height:24px}
+.fr-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;background:var(--w3)}
+.fr-dot.ok{background:var(--up);box-shadow:0 0 0 3px rgba(52,232,158,.15)}
+.fr-dot.mid{background:#ffb74d}
+.fr-dot.old{background:#6b7f9c}
+.fr-dot.busy{background:var(--c);animation:frp 1s ease-in-out infinite}
+@keyframes frp{50%{opacity:.25}}
+.fr-act{color:var(--c);font-weight:600}
+.fr-warn{color:#ffb74d}
+.hdr{position:relative}
+.sync-bar{position:absolute;left:0;right:0;bottom:-1px;height:2px;overflow:hidden;opacity:0;transition:opacity .3s}
+.sync-bar.on{opacity:1}
+.sync-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--c2));transition:width .25s ease;border-radius:0 2px 2px 0}
+.ptr{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translate(-50%,-48px);z-index:40;display:flex;align-items:center;gap:7px;
+  background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:7px 14px;font-size:12px;color:var(--w2);pointer-events:none;transition:transform .12s linear}
+.ptr.ready{color:var(--c);border-color:rgba(34,211,238,.45)}
+.ptr-ic{display:inline-block;transition:transform .2s}
+.ptr.ready .ptr-ic{transform:rotate(180deg)}
+
+/* ── Selector rápido de vistas ── */
+.vchips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:10px -14px 0;padding:2px 14px 2px;-webkit-overflow-scrolling:touch}
+.vchips::-webkit-scrollbar{display:none}
+.vchip{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:17px;background:var(--card);border:1px solid var(--line);
+  color:var(--w2);font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.vchip i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.vchip small{font-size:11px;font-weight:500;color:var(--w3)}
+.vchip.on{background:var(--w);border-color:var(--w);color:#07101f}
+.vchip.on small{color:#4a5a72}
+.vchip:active{transform:scale(.96)}
+
+/* ── Tarjeta principal con gráfico ── */
+.hero2{margin-top:10px;padding:14px 16px 12px;background:linear-gradient(160deg,#10223b 0%,#0b1729 100%);border-radius:18px}
+.hero2::after{display:none}
+.hero2.swap .pv-amt,.hero2.swap .pv-perf,.hero2.swap .pv-chart{animation:swapin .32s ease}
+@keyframes swapin{from{opacity:.25;transform:translateY(4px)}to{opacity:1;transform:none}}
+.h2-top{display:flex;align-items:center;gap:8px;min-height:28px}
+.h2-lbl{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--w2);flex:1;min-width:0}
+.h2-day{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.03);
+  font-size:12px;color:var(--w2);cursor:pointer}
+.h2-day b{font-weight:700}
+.h2-day.up b{color:var(--up)}.h2-day.down b{color:var(--down)}
+.h2-exp{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--w2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.h2-exp:active,.h2-day:active{transform:scale(.94)}
+.pv-amt{font-size:40px;font-weight:700;letter-spacing:-.025em;line-height:1.08;color:var(--w);margin-top:4px}
+.pv-perf{display:flex;align-items:baseline;gap:6px;font-size:14px;font-weight:600;min-height:20px;margin-top:2px;flex-wrap:wrap}
+.pv-perf.up{color:var(--up)}.pv-perf.down{color:var(--down)}
+.pv-perf.up #h2-delta::before,.pv-perf.up #xs-delta::before{content:'▲ ';font-size:10px}
+.pv-perf.down #h2-delta::before,.pv-perf.down #xs-delta::before{content:'▼ ';font-size:10px}
+.pv-when{color:var(--w3);font-weight:500;font-size:13px}
+.pv-chart{position:relative;height:150px;margin:10px -4px 4px}
+.pv-chart canvas{width:100%!important;height:100%!important}
+.pv-tip{position:absolute;top:-2px;left:0;z-index:2;font-size:11px;font-weight:600;color:var(--w);background:rgba(7,16,31,.85);border:1px solid var(--line);
+  border-radius:7px;padding:2px 7px;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
+.pv-empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;font-size:12.5px;color:var(--w3);line-height:1.5;padding:0 18px}
+.pv-empty b{color:var(--c)}
+.pv-rng{display:flex;align-items:center;gap:2px;margin-top:4px}
+.pv-rng>button{flex:1;height:30px;border:none;border-radius:9px;background:transparent;color:var(--w3);font-size:12.5px;font-weight:650;cursor:pointer;min-width:0}
+.pv-rng>button.on{background:rgba(244,248,255,.1);color:var(--w)}
+.pv-mode{display:inline-flex;margin-left:6px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:9px;padding:2px;flex-shrink:0}
+.pv-mode button{width:28px;height:24px;border:none;border-radius:7px;background:transparent;color:var(--w3);font-size:12px;font-weight:700;cursor:pointer}
+.pv-mode button.on{background:var(--c);color:#04121f}
+
+/* hoja ampliada */
+.xs-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px}
+.xs-k{font-size:13px;font-weight:600;color:var(--w2)}
+.xs-x{width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,.07);color:var(--w2);font-size:14px;cursor:pointer;flex-shrink:0}
+.xs-chart{height:280px;margin:14px 0 6px}
+.xs-note{font-size:11.5px;color:var(--w3);line-height:1.5;margin:12px 2px 6px}
+.xs-note b{color:var(--w2)}
+.xs-links{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.xs-links button{text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:11px 13px;color:var(--c);font-size:13px;font-weight:600;cursor:pointer}
+
+/* ── Tarjetas ── */
+.sgrid{gap:9px;margin-top:10px}
+.sc{border-radius:14px;padding:11px 13px;background:var(--card)}
+.sl{font-size:10px;font-weight:600}
+.sv{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.sv-sub,.sv-sub2{font-size:11.5px;color:var(--w3);margin-top:3px}
+.ybl{border-radius:16px;padding:12px 6px}
+.ybv{font-size:17px;font-weight:700}
+.yb-sub{font-size:11px;margin-top:2px;font-weight:600}
+.yb-sub.g{color:var(--up)}.yb-sub.r{color:var(--down)}
+.cmp-launch{border-radius:14px}
+.dr{border-radius:12px;margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.dnm{font-size:13px;font-weight:500}
+.dpc{color:var(--w);font-size:13px;font-weight:700}
+.dvl{font-size:12px}
+.drt{font-size:12px;width:60px}
+.dbar{height:3px;background:var(--line2);border-radius:0 0 3px 3px;margin:0 0 7px;overflow:hidden}
+.dbar i{display:block;height:100%}
+.arow{border-radius:12px;grid-template-columns:86px 1fr 92px 64px 10px}
+.ayr{font-size:15px}
+.acur{font-size:10px;color:var(--w3);font-weight:500}
+.afin,.agn,.apc{font-size:13px}
+.apc{font-weight:700;text-align:right}
+
+/* ── Cartera ── */
+.csum2{display:grid;grid-template-columns:1.15fr 1fr 1fr 40px;gap:8px;align-items:center;background:linear-gradient(140deg,#10223b,#0d1a2e);border:1px solid var(--line);border-radius:16px;padding:12px 12px 12px 14px}
+.csum2 .csum-lbl{font-size:10px;color:var(--w3);font-weight:600;margin-bottom:3px;text-transform:uppercase}
+.csum2 .csum-val{font-size:16px;font-weight:700}
+.csum-sub{font-size:11px;color:var(--w3);margin-top:1px;white-space:nowrap}
+.csum2 .csum-sess{width:38px;height:38px;border-radius:11px;color:var(--c);display:flex;align-items:center;justify-content:center}
+.acard{border-radius:14px}
+.acard-acts{display:flex;gap:7px;margin-top:10px}
+.aact{flex:1;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--w2);font-size:13px;font-weight:600;cursor:pointer}
+.aact.buy{background:rgba(52,232,158,.12);border-color:rgba(52,232,158,.35);color:var(--up)}
+.aact.sell{background:rgba(255,107,122,.10);border-color:rgba(255,107,122,.32);color:var(--down)}
+.aact:active{transform:scale(.97)}
+.op-month{font-size:11px;font-weight:700;color:var(--w3);text-transform:uppercase;letter-spacing:.08em;padding:14px 4px 7px}
+.op-month:first-child{padding-top:4px}
+.opcard{border-radius:13px;padding:10px 12px;gap:11px;cursor:pointer}
+.opcard:active{background:var(--card2)}
+.opcard .acard-logo{width:34px;height:34px;border-radius:9px;flex-shrink:0}
+.opnm{font-size:14px;font-weight:600}
+.opdt{font-size:12px;color:var(--w3);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.optag{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px}
+.optag.tC{background:rgba(34,211,238,.12);color:var(--c)}
+.optag.tV{background:rgba(255,107,122,.12);color:var(--down)}
+.optag.tD{background:rgba(255,213,74,.12);color:var(--gold)}
+.opam{font-size:14px;font-weight:700;color:var(--w)}
+.opam.g{color:var(--up)}
+.opchev{color:var(--w3);font-size:18px;margin-left:2px}
+
+/* ── Hoja inferior ── */
+.sheet{max-height:94vh;border-radius:20px 20px 0 0}
+.sbody{padding:10px 16px 22px}
+.shttl{font-size:19px}
+
+/* ── Alta rápida de operaciones ── */
+.qo-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.qo-title{font-size:19px;font-weight:700;color:var(--w)}
+.qo-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:14px}
+.qo-seg button{height:36px;border:none;border-radius:10px;background:transparent;color:var(--w2);font-size:14px;font-weight:650;cursor:pointer}
+.qo-seg.tC button.on{background:var(--up);color:#062016}
+.qo-seg.tV button.on{background:var(--down);color:#2a0a10}
+.qo-seg.tD button.on{background:var(--gold);color:#2a2203}
+.qo-search{display:flex;align-items:center;gap:9px;background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:0 13px;color:var(--w3)}
+.qo-search:focus-within{border-color:var(--c)}
+.qo-search input{flex:1;height:46px;background:transparent;border:none;outline:none;color:var(--w);font-size:16px;-webkit-appearance:none}
+.qo-lbl{font-size:11px;font-weight:700;color:var(--w3);text-transform:uppercase;letter-spacing:.08em;margin:14px 2px 8px;display:flex;align-items:center;gap:8px}
+.qo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.qo-hold{display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 4px 9px;border-radius:13px;background:var(--card);border:1px solid var(--line);color:var(--w);font-size:11.5px;font-weight:600;cursor:pointer;min-width:0}
+.qo-hold span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.qo-hold .acard-logo{width:34px;height:34px;border-radius:10px}
+.qo-hold:active,.qo-r:active{background:var(--card2);transform:scale(.98)}
+.qo-hint{font-size:12.5px;color:var(--w3);line-height:1.5;margin:12px 2px 4px}
+.qo-r{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:9px 10px;margin-top:6px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--w);cursor:pointer}
+.qo-r .acard-logo{width:34px;height:34px;border-radius:9px;flex-shrink:0}
+.qo-rt{display:flex;flex-direction:column;min-width:0}
+.qo-rt b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qo-rt small{font-size:11.5px;color:var(--w3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qo-acard{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.qo-acard .acard-logo{width:40px;height:40px;border-radius:11px;flex-shrink:0}
+.qo-an{flex:1;min-width:0;display:flex;flex-direction:column}
+.qo-an b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qo-an small{font-size:11.5px;color:var(--w3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qo-apx{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0}
+.qo-apx b{font-size:15px;font-weight:700}
+.qo-apx small{font-size:11px;color:var(--w3)}
+.qo-chg{border:none;background:transparent;color:var(--c);font-size:13px;font-weight:600;cursor:pointer;padding:6px 0 6px 4px;flex-shrink:0}
+.qo-types{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}
+.qo-types::-webkit-scrollbar{display:none}
+.qo-types button,.qo-modes button,.qo-pcts button,.qo-fees button,.qo-dates button{flex-shrink:0;height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--w2);font-size:13px;font-weight:600;cursor:pointer}
+.qo-types button.on,.qo-pcts button.on,.qo-fees button.on,.qo-dates button.on{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.5);color:var(--c)}
+.qo-modes{display:inline-flex;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:3px;margin:16px 0 4px}
+.qo-modes button{border:none;height:30px;background:transparent}
+.qo-modes button.on{background:rgba(244,248,255,.1);color:var(--w)}
+.qo-big{display:flex;align-items:center;gap:6px;border-bottom:2px solid var(--line);padding:4px 2px 6px}
+.qo-big:focus-within{border-color:var(--c)}
+.qo-eur,.qo-unit{font-size:26px;font-weight:600;color:var(--w3)}
+.qo-unit{font-size:16px}
+.qo-big input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--w);font-size:34px;font-weight:700;letter-spacing:-.02em;padding:0;-webkit-appearance:none}
+.qo-derived{font-size:13px;color:var(--w2);margin:7px 2px 0;min-height:18px}
+.qo-pcts{display:flex;gap:6px;margin-top:10px}
+.qo-pcts button{flex:1}
+.qo-row2{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:14px}
+.qo-field{display:flex;flex-direction:column;gap:6px;margin-top:14px;min-width:0}
+.qo-row2 .qo-field{margin-top:0}
+.qo-field>span{font-size:11px;font-weight:700;color:var(--w3);text-transform:uppercase;letter-spacing:.06em}
+.qo-field input,.qo-fees input,.qo-dates input{height:42px;background:var(--bg2);border:1px solid var(--line);border-radius:11px;color:var(--w);font-size:16px;font-weight:600;padding:0 12px;outline:none;min-width:0;-webkit-appearance:none}
+.qo-field input:focus{border-color:var(--c)}
+.qo-field small{font-size:11px;color:var(--w3);min-height:14px}
+.qo-field small a{color:var(--c);font-weight:700;cursor:pointer}
+.qo-fees{display:flex;gap:5px}
+.qo-fees button{height:42px;padding:0 11px}
+.qo-fees input{flex:1;width:0;padding:0 8px;text-align:center}
+.qo-dates{display:flex;gap:6px}
+.qo-dates button{height:42px}
+.qo-dates input{flex:1;font-size:14px;color:var(--w2)}
+.qo-dates input.on{border-color:rgba(34,211,238,.5);color:var(--c)}
+#qo-sum{margin-top:14px}
+.qo-s1,.qo-s2{font-size:13px;color:var(--w2);line-height:1.55}
+.qo-s1 b,.qo-s2 b{color:var(--w)}
+.qo-s2 b.g{color:var(--up)}.qo-s2 b.r{color:var(--down)}
+#qo-sum:not(:empty){background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:10px 12px}
+.qo-save{width:100%;height:52px;margin-top:14px;border:none;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;background:var(--c);color:#04121f;transition:opacity .15s}
+.qo-save.tC{background:var(--up);color:#062016}
+.qo-save.tV{background:var(--down);color:#2a0a10}
+.qo-save.tD{background:var(--gold);color:#2a2203}
+.qo-save:disabled{background:var(--card2);color:var(--w3);cursor:default}
+.qo-save:not(:disabled):active{transform:scale(.985)}
+.qo-del{width:100%;margin-top:10px;height:42px;border:none;background:transparent;color:var(--down);font-size:14px;font-weight:600;cursor:pointer}
+.qo-del.arm{background:rgba(255,107,122,.12);border-radius:12px}
+.qo-spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.15);border-top-color:var(--c);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px}
+
+/* ── Aviso con acción (Deshacer) ── */
+.atoast{position:fixed;left:12px;right:12px;bottom:calc(var(--nav) + 14px + env(safe-area-inset-bottom,0px));z-index:300;display:flex;align-items:center;gap:10px;
+  background:#f4f8ff;color:#07101f;border-radius:14px;padding:12px 12px 12px 16px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.45);
+  transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s}
+.atoast.on{transform:none;opacity:1;pointer-events:auto}
+.atoast span{flex:1;min-width:0}
+.atoast button{border:none;background:#07101f;color:#f4f8ff;border-radius:10px;height:34px;padding:0 14px;font-size:13px;font-weight:700;cursor:pointer}
+.toast{font-size:13px;border-radius:14px;max-width:calc(100% - 24px)}
+.acard.acard-coll .atop{margin-bottom:0}
+.dnw canvas{max-width:210px;max-height:210px}
+.dnw-sm{max-width:210px}
+.acard-day{font-variant-numeric:tabular-nums}
+
 </style>
 </head>
 <body>
@@ -697,31 +934,29 @@ input,select,button,textarea{font-family:inherit}
   <div class="hdr-in">
     <div class="hdr-brand"><img class="bico-img" src="icons/logo-mini.png" alt="Cartera" width="28" height="28"><span class="bnm">CARTERA</span><span class="ver-chip" id="ver-chip"></span></div>
     <div class="hbts">
+      <button class="hbt hbt-add" onclick="openQuickOp()" aria-label="Nueva operación"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
       <button class="hbt" id="eye-btn" onclick="togglePrivacy()"><svg id="eye-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button class="hbt" id="sync-btn" onclick="doSync()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
     </div>
   </div>
-  <div class="sync-s" id="sync-s">Toca &#8635; para actualizar precios online</div>
+  <div class="sync-s" id="sync-s" onclick="doSync()">Toca para actualizar precios</div>
+  <div class="sync-bar" id="sync-bar"><i></i></div>
 </header>
+<div class="ptr" id="ptr"><span class="ptr-ic">↓</span><span>Desliza para actualizar</span></div>
 <main class="main" id="main">
 
 <section class="view active" id="v-dash">
-  <div class="hero">
-    <div class="hero-hdr">
-      <div class="hlbl">ACTIVOS<span class="note-ic" onclick="event.stopPropagation();explainActivos()">?</span></div>
-      <div class="hero-filter" id="hero-filter"></div>
-      <button class="hero-sess-btn" onclick="openSessionChart()" aria-label="Sesión bursátil del día">Sesión</button>
-      <button class="hero-evo-mini" onclick="openEvolutionChart()" aria-label="Evolución de activos">📈</button>
+  <div class="vchips" id="vchips"></div>
+  <div class="hero hero2" id="hero">
+    <div class="h2-top">
+      <div class="h2-lbl"><span id="h2-name">Patrimonio</span><span class="note-ic" onclick="event.stopPropagation();explainActivos()">?</span></div>
+      <button class="h2-day" id="h2-day" onclick="PV.hero&&PV.hero.setRange('1D')" style="display:none"></button>
+      <button class="h2-exp" onclick="openChartSheet()" aria-label="Ampliar gráfico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
     </div>
-    <div class="hamt hide-val" id="h-amt">&#8364; 0</div>
-    <div class="hrow"><span class="hg hide-val sm" id="h-gain">&mdash;</span><span class="hs">&middot;</span><span class="hp" id="h-pct">&mdash;</span><span class="hs">&middot;</span><span class="hcg" id="h-cagr" onclick="explainCAGR()">CAGR &mdash;</span></div>
-    <div class="spkw">
-      <canvas id="c-sp" height="50"></canvas>
-    </div>
-    <div class="spk-axis">
-      <span class="spk-end-l"><span id="spk-start"></span><span class="spk-pct-i" id="spk-pct-i"></span></span>
-      <span class="spk-end-l spk-end-r"><span id="spk-end"></span><span class="spk-pct-f" id="spk-pct-f"></span></span>
-    </div>
+    <div class="pv-amt hide-val" id="h2-amt">&#8364;0</div>
+    <div class="pv-perf" id="h2-perf"><span class="hide-val sm" id="h2-delta"></span> <span id="h2-pctv"></span> <span class="pv-when" id="h2-when"></span></div>
+    <div class="pv-chart" id="h2-chart"><div class="pv-tip" id="h2-tip"></div><canvas id="h2-cv"></canvas><div class="pv-empty" id="h2-empty"></div></div>
+    <div class="pv-rng" id="h2-rng"></div>
   </div>
   <div class="sgrid">
     <div class="sc"><div class="sl">TOTAL INVERTIDO<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('total-invertido')">?</span></div><div class="sv hide-val sm" id="s-inv">&mdash;</div><div class="sv-sub hide-val" id="s-inv-act">&mdash;</div></div>
@@ -745,7 +980,7 @@ input,select,button,textarea{font-family:inherit}
     <div class="ybdiv"></div>
     <div class="ybc"><div class="ybl2">VALOR ACTUAL<span class="note-ic" onclick="event.stopPropagation();explain('valor-actual')">?</span></div><div class="ybv c hide-val sm" id="yb-act">&mdash;</div></div>
     <div class="ybdiv"></div>
-    <div class="ybc"><div class="ybl2">RENTABILIDAD<span class="note-ic" onclick="event.stopPropagation();explain('rentabilidad-año')">?</span></div><div class="ybv lg" id="yb-rent">&mdash;</div></div>
+    <div class="ybc"><div class="ybl2">RENTABILIDAD<span class="note-ic" onclick="event.stopPropagation();explain('rentabilidad-año')">?</span></div><div class="ybv lg" id="yb-rent">&mdash;</div><div class="yb-sub hide-val sm" id="yb-gain"></div></div>
   </div>
   <div class="sec">DISTRIBUCI&Oacute;N POR TIPO<span class="note-ic" onclick="event.stopPropagation();explain('distribucion')">?</span></div>
   <div class="dnw dnw-sm"><canvas id="c-dn" height="180"></canvas><div class="dnc"><div class="dnt hide-val sm" id="dn-t">&mdash;</div><div class="dns">total</div></div></div>
@@ -867,7 +1102,7 @@ input,select,button,textarea{font-family:inherit}
 
 <section class="view" id="v-ajustes">
   <details class="sblk sblk-coll"><summary class="sbt-sum"><span class="sbt"><span class="sbt-ic">🔑</span>FUENTE DE DATOS &middot; FMP</span><span class="sbt-chev">▾</span></summary><div class="sbs">Para que Explorar y Analista funcionen de forma fiable, conecta una clave gratuita de Financial Modeling Prep (250 consultas/d&iacute;a, con datos fundamentales incluidos). La clave se guarda solo en este dispositivo.</div><div id="finnhub-box"></div></details>
-  <details class="sblk sblk-coll"><summary class="sbt-sum"><span class="sbt"><span class="sbt-ic">⚡</span>SINCRONIZACI&Oacute;N AUTOM&Aacute;TICA</span><span class="sbt-chev">▾</span></summary><div class="sbs">Si est&aacute; activada, la app actualiza los precios al abrirla. Si est&aacute; desactivada (recomendado), solo se actualizan cuando pulses el bot&oacute;n &#8635; manualmente. Desactivada gastas menos llamadas al API y la app abre m&aacute;s r&aacute;pido.</div><label class="snd-tg"><input type="checkbox" id="autosync-chk" onchange="setAutoSync(this.checked)"><span class="snd-tg-sl"></span><span class="snd-tg-lbl">Actualizar precios al abrir la app</span></label></details>
+  <details class="sblk sblk-coll"><summary class="sbt-sum"><span class="sbt"><span class="sbt-ic">⚡</span>SINCRONIZACI&Oacute;N AUTOM&Aacute;TICA</span><span class="sbt-chev">▾</span></summary><div class="sbs">Con el interruptor activado, los precios se actualizan solos al abrir la app y al volver a ella tras m&aacute;s de 10 minutos. Las actualizaciones autom&aacute;ticas usan solo <b>fuentes gratuitas</b> (Yahoo Finance, CoinGecko), una petici&oacute;n por activo, y <b>nunca gastan tu clave FMP</b>: la clave solo se usa como &uacute;ltimo respaldo cuando pulsas t&uacute; el bot&oacute;n de actualizar. Tambi&eacute;n puedes actualizar deslizando hacia abajo en el Panel o en Cartera.</div><label class="snd-tg"><input type="checkbox" id="autosync-chk" onchange="setAutoSync(this.checked)"><span class="snd-tg-sl"></span><span class="snd-tg-lbl">Actualizar precios al abrir la app</span></label></details>
   <details class="sblk sblk-coll" ontoggle="if(this.open)renderDiagnostico()"><summary class="sbt-sum"><span class="sbt"><span class="sbt-ic">💶</span>PRECIOS Y DIAGN&Oacute;STICO</span><span class="sbt-chev">▾</span></summary>
     <div class="sbs">Edita los precios actuales o pulsa "Resincronizar" para descargarlos limpios desde la fuente. AUTO = se actualiza con &#8635; &middot; MANUAL = los introduces t&uacute;.</div>
     <button class="sbtn-modern" onclick="resyncAll()" title="Resincronizar todos los precios">
@@ -1067,7 +1302,7 @@ function searchCompanies(query){
 }
 'use strict';
 /* ════ MI CARTERA v7 ════ */
-const APP_VERSION='v12.0';      /* visible en header y Ajustes */
+const APP_VERSION='v13.0';      /* visible en header y Ajustes */
 
 const TC={'Criptomoneda':'#8b7cff','ETF':'#22d3ee','Acciones':'#34e89e',
   'Fondos':'#80cbc4','Metales':'#ffd54a','Renta Fija':'#7fc8e8',
@@ -1342,45 +1577,13 @@ function netFlowInYear(year,okIds){
   return net;
 }
 
-function annualReturns(filterType){
-  const years=activeYears();
-  const curYear=new Date().getFullYear();
-  /* Filtro opcional por tipo: si llega "Acciones" solo cuentan operaciones
-     sobre activos de ese tipo. */
-  const okIds=filterType&&filterType!=='Todos'
-    ?new Set(DB.assets.filter(a=>a.type===filterType).map(a=>a.id))
-    :null;
-  return years.map((yr,i)=>{
-    const valFin=yr>=curYear
-      ?portfolioTotalsByType(filterType||'Todos').valOpen
-      :portfolioValueAtYearEnd(yr,okIds);
-    const valIni=i===0?0:portfolioValueAtYearEnd(years[i-1],okIds);
-    const flow=netFlowInYear(yr,okIds);
-    const gain=valFin-valIni-flow;
-    const base=valIni+flow/2;
-    let rent=base>0?gain/base:0;
-    const partial=valIni===0&&i>0;
-    if(partial||Math.abs(rent)>5){
-      const investedNet=Math.max(Math.abs(flow),valIni||0,1);
-      rent=gain/investedNet;
-    }
-    return {year:yr,valIni,valFin,flow,gain,rent,partial,isCurrent:yr>=curYear};
-  });
-}
+/* [v13] annualReturns → reemplazada en v13.js */
 
 /* Rentabilidad MEDIA ANUAL HISTÓRICA: promedio aritmético de las
    rentabilidades anuales. Diferente al CAGR (compuesto): la media
    te dice qué año típico has tenido, año tras año. La diferencia
    entre media y CAGR es proporcional a la volatilidad. */
-function meanAnnualReturn(filterType){
-  const ar=annualReturns(filterType);
-  /* solo años completos con dato fiable: descartamos el año en curso
-     (incompleto) y los marcados como parciales por falta de histórico. */
-  const valid=ar.filter(r=>!r.isCurrent&&!r.partial);
-  if(!valid.length)return null;
-  const sum=valid.reduce((s,r)=>s+r.rent,0);
-  return sum/valid.length;
-}
+/* [v13] meanAnnualReturn → reemplazada en v13.js */
 
 /* Volatilidad anualizada de la cartera (desviación típica de las
    rentabilidades mensuales × √12). Mide cuánto se mueve la cartera
@@ -1446,33 +1649,7 @@ function calcCAGR(filterType){
   const yearsElapsed=Math.max(0.5,(new Date()-new Date(firstDate))/(365.25*24*3600*1000));
   return Math.pow(valNow/totalInvested,1/yearsElapsed)-1;
 }
-function currentYearReturn(filterType){
-  const years=activeYears();
-  if(!years.length)return{valIni:0,valAct:0,gain:0,rent:0,year:new Date().getFullYear()};
-  /* AÑO ACTUAL REAL — no el último de las operaciones. Si la última operación
-     fue en 2025 pero estamos en 2026, queremos 2026, no 2025: el bloque
-     "AÑO EN CURSO" debe medir SIEMPRE el año natural en el que estamos. */
-  const curYear=new Date().getFullYear();
-  /* Rent. del año en curso filtrada por tipo si corresponde:
-     valIni = activos al 31-dic del año anterior
-     valAct = activos hoy (valor abierto)
-     flow   = neto de compras/ventas durante el año en curso */
-  const okIds=filterType&&filterType!=='Todos'
-    ?new Set(DB.assets.filter(a=>a.type===filterType).map(a=>a.id))
-    :null;
-  const valIni=portfolioValueAtYearEnd(curYear-1,okIds);
-  const valAct=portfolioTotalsByType(filterType||'Todos').valOpen;
-  const flow=netFlowInYear(curYear,okIds);
-  const gain=valAct-valIni-flow;
-  const base=valIni+flow/2;
-  let rent=base>0?gain/base:0;
-  const partial=valIni===0&&years.length>1;
-  if(partial||Math.abs(rent)>5){
-    const investedNet=Math.max(Math.abs(flow),valIni||0,1);
-    rent=gain/investedNet;
-  }
-  return {valIni,valAct,gain,rent,year:curYear,partial};
-}
+/* [v13] currentYearReturn → reemplazada en v13.js */
 function distribution(){
   /* Distribución por tipo: usa el VALOR DE LA POSICIÓN ABIERTA actual
      (lo que tienes hoy), no incluye lo ya vendido. */
@@ -1550,11 +1727,7 @@ function cumulativeReturn(){
 }
 
 /* ── FORMATO ── */
-function fe(v,c){
-  /* siempre cifra completa en euros (sin abreviar a k/M) */
-  const a=Math.abs(v);
-  return '€'+a.toLocaleString('es-ES',{maximumFractionDigits:a<1000?2:0});
-}
+/* [v13] fe → reemplazada en v13.js */
 /* símbolo de una divisa por su código */
 function curSym(code){
   const m={USD:'$',EUR:'€',GBP:'£',GBp:'p',CHF:'Fr',JPY:'¥',CAD:'C$',
@@ -1570,7 +1743,7 @@ function fcur(v,code){
   return (s==='$'||s==='£'||s==='€'||s==='¥'||s==='C$'||s==='A$'||s==='HK$')
     ? s+num : num+' '+s;
 }
-function fp(v,s){return((s!==false&&v>=0)?'+':'')+(v*100).toFixed(1)+'%';}
+function fp(v,s){if(v==null||isNaN(v))return '—';return((s!==false&&v>=0)?'+':v<0?'−':'')+fmtNum(Math.abs(v*100),1)+'\u202f%';}
 function fn(v){if(v==null||isNaN(v))return'0';return v>=1000?v.toLocaleString('es-ES',{maximumFractionDigits:2}):Number(v.toPrecision(4)).toString();}
 function pc(v){return v>=0?'pos':'neg';}
 function fbig(v){/* formatea cifras grandes en B/M */
@@ -1683,30 +1856,7 @@ function assetCurrency(asset){
 
 /* Lanza una petición a TODOS los proxies a la vez y devuelve la primera
    respuesta válida. Mucho más rápido y robusto que probar uno a uno. */
-function raceFetch(url,validate){
-  return new Promise((resolve,reject)=>{
-    let pending=PROXIES.length;
-    let settled=false;
-    PROXIES.forEach(proxy=>{
-      let target;
-      try{target=proxy(url);}catch(e){pending--;return;}
-      fetch(target,{signal:AbortSignal.timeout(13000),headers:{'x-requested-with':'XMLHttpRequest'}})
-        .then(r=>r.ok?r.text():Promise.reject(new Error('http '+r.status)))
-        .then(txt=>{
-          if(settled)return;
-          if(txt&&txt.length>2&&(!validate||validate(txt))){
-            settled=true;resolve(txt);
-          }else{
-            pending--;if(pending<=0&&!settled){settled=true;reject(new Error('respuestas inválidas'));}
-          }
-        })
-        .catch(()=>{
-          pending--;if(pending<=0&&!settled){settled=true;reject(new Error('sin conexión'));}
-        });
-    });
-    if(pending===0)reject(new Error('sin proxies'));
-  });
-}
+/* [v13] raceFetch → reemplazada en v13.js */
 
 /* Descarga con caché. Intenta primero conexión directa (por si el endpoint
    permite CORS) y, si falla, la carrera de proxies. */
@@ -2598,128 +2748,11 @@ function priceOnDate(series,times,targetTs){
 
 /* Construye la línea temporal del patrimonio mes a mes.
    filterTypes: si se pasa, solo cuenta activos de esos tipos. */
-async function buildPatrimonyTimeline(filterTypes){
-  if(!DB.ops.length)return [];
-  const allDates=DB.ops.map(o=>o.dt).filter(Boolean).sort();
-  if(!allDates.length)return [];
-  const startDate=new Date(allDates[0]);
-  const now=new Date();
-  let assets=DB.assets.filter(a=>DB.ops.some(o=>o.aid===a.id));
-  if(filterTypes)assets=assets.filter(a=>filterTypes.includes(a.type));
-  if(!assets.length)return [];
-  /* descargar histórico de cada activo (con caché por sesión) */
-  const histById={};
-  for(const a of assets){
-    if(HIST_CACHE[a.id]){histById[a.id]=HIST_CACHE[a.id];continue;}
-    let hist=null;
-    if(a.ticker){
-      try{
-        const c=await fetchChart(a.ticker,'5y');
-        if(c&&c.series&&c.series.length>1)hist={series:c.series,times:c.times,cur:assetCurrency(a)};
-      }catch(e){}
-    }
-    if(!hist)hist={series:[a.price||0],times:[Math.floor(now.getTime()/1000)],cur:assetCurrency(a),flat:true};
-    HIST_CACHE[a.id]=hist;histById[a.id]=hist;
-  }
-  /* recorrer mes a mes desde la primera operación hasta hoy */
-  const points=[];
-  const cur=new Date(startDate.getFullYear(),startDate.getMonth(),1);
-  while(cur<=now){
-    const ts=Math.floor(cur.getTime()/1000);
-    const dStr=cur.toISOString().slice(0,10);
-    let valOpenSum=0;      /* valor de mercado de unidades aún abiertas */
-    /* Para el % usamos Total Return — la MISMA fórmula que la tarjeta RENT. TOTAL:
-       pct = (valOpen + proceeds_acumulados − totalCost_acumulado) / totalCost_acumulado
-       donde proceeds y totalCost contienen TODO lo histórico hasta esa fecha. */
-    let totalCost=0;       /* TODO lo gastado en compras hasta esa fecha */
-    let totalProceeds=0;   /* TODO lo recibido por ventas hasta esa fecha */
-    assets.forEach(a=>{
-      /* reconstruir lotes FIFO hasta esa fecha, llevando contadores globales */
-      const ops=DB.ops.filter(o=>o.aid===a.id&&o.dt<=dStr).sort((x,y)=>x.dt.localeCompare(y.dt));
-      const lots=[];
-      ops.forEach(o=>{
-        if(o.t==='C'){lots.push({units:o.q,cost:o.p*o.q});totalCost+=o.p*o.q;}
-        else if(o.t==='V'){
-          totalProceeds+=o.p*o.q;
-          let toSell=o.q;
-          while(toSell>1e-9&&lots.length){
-            const L=lots[0];
-            if(L.units<=toSell+1e-9){toSell-=L.units;lots.shift();}
-            else{const r=toSell/L.units;L.cost-=L.cost*r;L.units-=toSell;toSell=0;}
-          }
-        }
-      });
-      const units=lots.reduce((s,L)=>s+L.units,0);
-      if(units<=1e-9)return;
-      const h=histById[a.id];
-      const pxNative=priceOnDate(h.series,h.times,ts);
-      if(pxNative!=null)valOpenSum+=units*toEUR(pxNative,h.cur);
-    });
-    /* Total Return en €: valOpen + proceeds − totalCost
-       Total Return en %: gain / totalCost (misma fórmula que la tarjeta) */
-    const gain=valOpenSum+totalProceeds-totalCost;
-    const pct=totalCost>0?gain/totalCost:0;
-    points.push({date:dStr,label:cur.toLocaleDateString('es-ES',{month:'short',year:'2-digit'}),val:valOpenSum,pct,cost:totalCost});
-    cur.setMonth(cur.getMonth()+1);
-  }
-  /* Punto final: usar EXACTAMENTE los mismos números que portfolioTotals,
-     para que el último punto de la gráfica coincida con la tarjeta. */
-  let totalNow=0,invNow=0,gainNow=0;
-  assets.forEach(a=>{
-    const m=assetMetrics(a);
-    totalNow+=m.valOpen;
-    invNow+=m.inv;            /* TODO lo gastado en compras (igual que la tarjeta) */
-    gainNow+=m.gain;          /* val − inv (igual que la tarjeta) */
-  });
-  if(points.length){
-    points[points.length-1].val=totalNow;
-    points[points.length-1].cost=invNow;
-    points[points.length-1].pct=invNow>0?gainNow/invNow:0;
-  }
-  /* Recortar puntos previos al PRIMER mes con dinero invertido — antes
-     de eso no hay cartera que medir, no aporta nada al gráfico. */
-  let firstInvested=-1;
-  for(let i=0;i<points.length;i++){
-    if(points[i].cost>0){firstInvested=i;break;}
-  }
-  if(firstInvested>0)points.splice(0,firstInvested);
-  /* El primer punto representa "acabas de invertir": valor de mercado = coste
-     invertido, rentabilidad = 0%. Aunque el precio histórico del 1º del mes
-     pueda diferir del precio efectivo de compra, en el momento de la primera
-     operación es imposible tener rentabilidad: lo que pagaste es lo que vale.
-     Forzamos esta igualdad SOLO para el primer punto; los siguientes reflejan
-     ya la evolución real del mercado contra ese coste.
-     OJO: si el primer y único mes coincide con el último (cartera abierta hace
-     menos de un mes), NO sobrescribimos para que coincida con la tarjeta. */
-  if(points.length>1){
-    points[0].val=points[0].cost;
-    points[0].pct=0;
-  }
-  /* Persistir HIST_CACHE para que en próximas aperturas las cifras del Panel
-     ya estén correctas sin esperar a un sync online. */
-  persistHistCache();
-  return points;
-}
+/* [v13] buildPatrimonyTimeline → reemplazada en v13.js */
 
 /* Precarga el histórico de precios de todos los activos en cartera.
    Necesario para que el cálculo de rentabilidad anual del Panel sea correcto. */
-async function preloadHistory(){
-  const assets=DB.assets.filter(a=>DB.ops.some(o=>o.aid===a.id));
-  for(const a of assets){
-    if(HIST_CACHE[a.id])continue;
-    let hist=null;
-    if(a.ticker){
-      try{
-        const c=await fetchChart(a.ticker,'5y');
-        if(c&&c.series&&c.series.length>1)hist={series:c.series,times:c.times,cur:assetCurrency(a)};
-      }catch(e){}
-    }
-    if(!hist)hist={series:[a.price||0],times:[Math.floor(Date.now()/1000)],cur:assetCurrency(a),flat:true};
-    HIST_CACHE[a.id]=hist;
-  }
-  persistHistCache();
-  return true;
-}
+/* [v13] preloadHistory → reemplazada en v13.js */
 
 /* Análisis técnico: tendencia, soportes/resistencias, señal */
 function technicalAnalysis(series){
@@ -2884,65 +2917,18 @@ const _DAYPCT_KEY='cv6_dayPct';
 const _DAYPCT_REFRESH_MS=4*60*60*1000;   /* 4 horas */
 
 /* Lee el cache de localStorage al arrancar la app. Llama una sola vez en boot. */
-function hydrateDayPctCache(){
-  try{
-    const raw=localStorage.getItem(_DAYPCT_KEY);
-    if(!raw)return null;
-    const obj=JSON.parse(raw);
-    if(!obj||!obj.data)return null;
-    window._DAYPCT=obj.data;
-    return obj;
-  }catch(e){return null;}
-}
+/* [v13] hydrateDayPctCache → reemplazada en v13.js */
 
 /* Guarda el resultado del último fetch para mostrarlo al abrir la app sin
    gastar llamadas extra. La marca de tiempo se usa después para decidir si
    relanzar la actualización en background. */
-function persistDayPct(data){
-  try{
-    localStorage.setItem(_DAYPCT_KEY,JSON.stringify({ts:Date.now(),data}));
-  }catch(e){}
-}
+/* [v13] persistDayPct → reemplazada en v13.js */
 
 /* Decide si conviene relanzar fetchPortfolioDayPct en background.
    Devuelve true si no hay cache, o si la cache tiene más de 4h. */
-function shouldRefreshDayPct(){
-  try{
-    const raw=localStorage.getItem(_DAYPCT_KEY);
-    if(!raw)return true;
-    const obj=JSON.parse(raw);
-    if(!obj||!obj.ts)return true;
-    return (Date.now()-obj.ts)>_DAYPCT_REFRESH_MS;
-  }catch(e){return true;}
-}
+/* [v13] shouldRefreshDayPct → reemplazada en v13.js */
 
-async function fetchPortfolioDayPct(){
-  const assets=DB.assets.filter(a=>{
-    const m=assetMetrics(a);return m.units>1e-9&&a.ticker;
-  });
-  const out={byId:{},totalPct:0,totalVal:0,totalPrev:0};
-  if(!assets.length)return out;
-  const results=await Promise.all(assets.map(a=>fetchYahooSession(a.ticker).catch(()=>null)));
-  let totalVal=0,totalPrev=0;
-  assets.forEach((a,i)=>{
-    const s=results[i];if(!s||!s.current||!s.prevClose)return;
-    const m=assetMetrics(a);
-    const valNative=m.units*s.current;
-    const prevNative=m.units*s.prevClose;
-    const valEur=toEUR(valNative,s.currency||assetCurrency(a));
-    const prevEur=toEUR(prevNative,s.currency||assetCurrency(a));
-    out.byId[a.id]={dayPct:s.dayPct,current:s.current,prevClose:s.prevClose};
-    totalVal+=valEur;
-    totalPrev+=prevEur;
-  });
-  out.totalVal=totalVal;
-  out.totalPrev=totalPrev;
-  out.totalPct=totalPrev>0?(totalVal-totalPrev)/totalPrev:0;
-  /* Solo persistir si al menos UN activo devolvió datos válidos.
-     Si todos fallaron, mantener el cache anterior intacto. */
-  if(Object.keys(out.byId).length>0)persistDayPct(out);
-  return out;
-}
+/* [v13] fetchPortfolioDayPct → reemplazada en v13.js */
 
 /* Curva intradía agregada de TODA la cartera en EUR.
    Para cada activo: serie de precios del día × unidades → curva en EUR.
@@ -3096,73 +3082,7 @@ function initChartDefaults(){
   Chart.defaults.color='#aebfd4';Chart.defaults.borderColor='#243752';
   Chart.defaults.font.family="'JetBrains Mono',monospace";Chart.defaults.font.size=11;
 }
-async function mkSparkline(){
-  dch('sp');if(!chartReady())return;
-  const ctx=G('c-sp');if(!ctx)return;
-  /* respeta el filtro del hero: si está 'Acciones', solo trae histórico de acciones */
-  const filterTypes=heroFilter==='Todos'?null:[heroFilter];
-  let h=[];
-  try{h=await buildPatrimonyTimeline(filterTypes);}catch(e){}
-  /* expone la timeline para cálculos que la usan (volatilidad/mayor pos.).
-     Tras cargarla repintamos las tarjetas afectadas: la timeline rellena
-     HIST_CACHE en async, así que el primer renderDash ve datos incompletos.
-     Usamos refreshDashCardsOnly (sin volver a llamar a mkSparkline para no
-     entrar en bucle). */
-  window._lastTimeline=h;
-  if(typeof refreshDashCardsOnly==='function')refreshDashCardsOnly();
-  if(h.length<2){
-    h=patrimonioHistory().map(x=>({label:String(x.year),val:x.val}));
-  }
-  if(h.length<2){ctx.style.display='none';return;}
-  ctx.style.display='';
-  /* Mostrar evolución del PATRIMONIO en €.
-     El % a izquierda/derecha es la rentabilidad TOTAL real (ganancia/coste)
-     que viene calculada en cada punto (h[i].pct). En el extremo izquierdo
-     normalmente es 0% (acabas de empezar); en el derecho es la rentabilidad
-     total acumulada — la misma que aparece en la tarjeta RENT. TOTAL. */
-  let firstIdx=0;
-  while(firstIdx<h.length-1&&(!h[firstIdx].val||h[firstIdx].val<=0))firstIdx++;
-  const firstPct=h[firstIdx].pct||0;
-  const lastPct=h[h.length-1].pct||0;
-  const pctTxtI=((firstPct>=0?'+':'')+(firstPct*100).toFixed(1)+'%');
-  const pctTxtF=((lastPct>=0?'+':'')+(lastPct*100).toFixed(1)+'%');
-  const pctCls=lastPct>=0?'g':'r';
-  const pi=G('spk-pct-i'),pf=G('spk-pct-f');
-  if(pi){pi.textContent=h[firstIdx].val>0?pctTxtI:'';pi.className='spk-pct-i';}
-  if(pf){pf.textContent=pctTxtF;pf.className='spk-pct-f '+pctCls;}
-  const startEl=G('spk-start'),endEl=G('spk-end');
-  if(startEl)startEl.textContent=h[firstIdx]?.label||'';
-  if(endEl)endEl.textContent=h[h.length-1].label||'';
-  /* color de línea según resultado final */
-  const lineColor=lastPct>=0?'#22d3ee':'#ff7a8a';
-  const g=ctx.getContext('2d').createLinearGradient(0,0,0,50);
-  g.addColorStop(0,lastPct>=0?'rgba(34,211,238,.4)':'rgba(255,122,138,.35)');
-  g.addColorStop(1,'rgba(34,211,238,0)');
-  try{CH.sp=new Chart(ctx,{
-    type:'line',
-    data:{
-      labels:h.map(x=>x.label),
-      datasets:[{data:h.map(x=>x.val),borderColor:lineColor,borderWidth:2,fill:true,backgroundColor:g,pointRadius:0,pointHoverRadius:6,pointHoverBackgroundColor:lineColor,pointHoverBorderColor:'#07101f',pointHoverBorderWidth:2,tension:.4}],
-    },
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      interaction:{mode:'index',intersect:false,axis:'x'},
-      plugins:{
-        legend:{display:false},
-        tooltip:{...TT,callbacks:{
-          title:c=>c[0].label,
-          label:c=>{
-            const p=h[c.dataIndex];
-            const pct=p&&p.pct!=null?((p.pct>=0?'+':'')+(p.pct*100).toFixed(1)+'%'):'';
-            return ' '+fe(c.parsed.y)+(pct?' · '+pct:'');
-          }
-        }}
-      },
-      scales:{x:{display:false},y:{display:false}},
-      animation:{duration:800}
-    }
-  });attachToggleTooltip(CH.sp);}catch(e){}
-}
+/* [v13] mkSparkline → reemplazada en v13.js */
 function mkDonut(){
   dch('dn');if(!chartReady())return;
   const ctx=G('c-dn');if(!ctx)return;
@@ -3170,8 +3090,9 @@ function mkDonut(){
   try{CH.dn=new Chart(ctx,{type:'doughnut',data:{labels:d.map(x=>x.type),datasets:[{data:d.map(x=>x.val),backgroundColor:d.map(x=>x.color),borderColor:'#07101f',borderWidth:3,hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:true,cutout:'65%',plugins:{legend:{display:false},tooltip:{...TT,callbacks:{label:c=>' '+fe(d[c.dataIndex].val)+' · '+fp(d[c.dataIndex].pct,false)}}},animation:{duration:900}}});}catch(e){}
 }
 /* Distribución de las ACCIONES por empresa, con su peso dentro del bloque */
-const ACC_COLORS=['#22d3ee','#34e89e','#ffb74d','#a78bfa','#ff6b9d','#4ade80',
-  '#60a5fa','#f472b6','#fbbf24','#2dd4bf','#c084fc','#fb7185','#38bdf8','#a3e635'];
+/* 7 tonos validados para fondo oscuro (separación para daltonismo y
+   contraste); la 8ª empresa en adelante se agrupa en «Otras». */
+const ACC_COLORS=['#3987e5','#d95926','#199e70','#c98500','#d55181','#008300','#9085e9'];
 function accDistribution(){
   /* solo activos de tipo Acciones con posición ABIERTA hoy.
      Usamos valOpen (lo que vale lo que aún tienes), NO val (que incluye
@@ -3183,7 +3104,13 @@ function accDistribution(){
     .filter(x=>x.val>0.01)
     .sort((a,b)=>b.val-a.val);
   const total=accs.reduce((s,x)=>s+x.val,0);
-  return accs.map((x,i)=>({...x,pct:total>0?x.val/total:0,color:ACC_COLORS[i%ACC_COLORS.length]}));
+  /* colores fijos sin repetir: a partir de la 8ª empresa se agrupan en «Otras» */
+  let list=accs;
+  if(accs.length>8){
+    const rest=accs.slice(7);
+    list=accs.slice(0,7).concat([{name:'Otras ('+rest.length+')',val:rest.reduce((s,x)=>s+x.val,0),other:true}]);
+  }
+  return list.map((x,i)=>({...x,pct:total>0?x.val/total:0,color:x.other?'#6b7f9c':ACC_COLORS[i]}));
 }
 function mkDonutAcc(){
   dch('dacc');if(!chartReady())return;
@@ -3203,7 +3130,7 @@ function mkDonutAcc(){
   try{CH.dacc=new Chart(ctx,{type:'doughnut',data:{labels:d.map(x=>x.name),datasets:[{data:d.map(x=>x.val),backgroundColor:d.map(x=>x.color),borderColor:'#07101f',borderWidth:3,hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:true,cutout:'65%',plugins:{legend:{display:false},tooltip:{...TT,callbacks:{label:c=>' '+fe(d[c.dataIndex].val)+' · '+fp(d[c.dataIndex].pct,false)}}},animation:{duration:900}}});}catch(e){}
   /* filas con color, nombre, porcentaje y valor */
   if(rows){
-    rows.innerHTML=d.map(x=>`<div class="dr"><div class="ddot" style="background:${x.color}"></div><div class="dnm">${x.name}</div><div class="dpc" style="color:${x.color}">${(x.pct*100).toFixed(1)}%</div><div class="dvl hide-val sm">${fe(x.val)}</div></div><div style="margin:-2px 0 6px;padding:0 0 0 24px"><div style="height:2px;background:var(--line);border-radius:2px;overflow:hidden"><div style="height:100%;width:${(x.pct*100).toFixed(1)}%;background:${x.color};border-radius:2px;transition:width .7s ease"></div></div></div>`).join('');
+    rows.innerHTML=d.map(x=>`<div class="dr"><div class="ddot" style="background:${x.color}"></div><div class="dnm">${x.name}</div><div class="dpc">${fmtNum(x.pct*100,1)}\u202f%</div><div class="dvl hide-val sm">${fe(x.val)}</div></div><div style="margin:-2px 0 6px;padding:0 0 0 24px"><div style="height:2px;background:var(--line);border-radius:2px;overflow:hidden"><div style="height:100%;width:${(x.pct*100).toFixed(1)}%;background:${x.color};border-radius:2px;transition:width .7s ease"></div></div></div>`).join('');
   }
 }
 function mkAnnBar(){
@@ -3405,8 +3332,8 @@ function navTo(v){
 }
 
 /* ════ DASHBOARD ════ */
-let heroFilter='Todos';
-function setHeroFilter(t){heroFilter=t;renderDash();}
+/* heroFilter → v13.js */
+/* [v13] setHeroFilter → reemplazada en v13.js */
 
 /* ── IMPUESTOS SOBRE PLUSVALÍAS (estimación) ──
    El tipo se guarda en localStorage. Por defecto 19% (primer tramo del ahorro
@@ -3455,7 +3382,7 @@ function refreshVolatilityCard(){
   sv.style.lineHeight='1.15';
   /* Subtítulo: valor en € + %.  El valor lleva clase hide-val para que
      respete el botón de ocultar valores. */
-  sub.innerHTML=`<span class="hide-val sm">${fe(lp.val)}</span> · <b style="color:var(--gold)">${(lp.pct*100).toFixed(1)}%</b>`;
+  sub.innerHTML=`<span class="hide-val sm">${fe(lp.val)}</span> · <b style="color:var(--gold)">${fmtNum(lp.pct*100,1)}\u202f%</b>`;
 }
 function portfolioTotalsByType(type){
   if(type==='Todos')return portfolioTotals();
@@ -3468,115 +3395,16 @@ function portfolioTotalsByType(type){
   });
   return {inv,val,valOpen,realized,realizedPL,openCost,gain:val-inv,pct:inv>0?(val-inv)/inv:0};
 }
-function renderHeroFilter(){
-  const box=G('hero-filter');if(!box)return;
-  const types=['Todos',...new Set(DB.assets.filter(a=>DB.ops.some(o=>o.aid===a.id)).map(a=>a.type))];
-  if(types.length<=1){box.innerHTML='';return;}
-  /* Selector compacto: muestra el activo actual con icono ▾, al pulsarlo
-     abre un menú flotante con las opciones. Más estético que chips llenando ancho. */
-  box.innerHTML=`<button class="hfsel" onclick="event.stopPropagation();toggleHeroSel(event)">
-    <span class="hfsel-cur">${heroFilter}</span>
-    <span class="hfsel-chev">▾</span>
-  </button>
-  <div class="hfsel-menu" id="hfsel-menu">
-    ${types.map(t=>`<button class="hfsel-opt${t===heroFilter?' on':''}" onclick="event.stopPropagation();setHeroFilter('${t}')">${t}</button>`).join('')}
-  </div>`;
-}
-function toggleHeroSel(ev){
-  const m=G('hfsel-menu');if(!m)return;
-  m.classList.toggle('open');
-  /* cerrar al pulsar fuera */
-  if(m.classList.contains('open')){
-    setTimeout(()=>{
-      const close=(e)=>{
-        if(!m.contains(e.target)&&!e.target.closest('.hfsel')){
-          m.classList.remove('open');
-          document.removeEventListener('click',close);
-        }
-      };
-      document.addEventListener('click',close);
-    },50);
-  }
-}
+/* [v13] renderHeroFilter → reemplazada en v13.js */
+/* [v13] toggleHeroSel → reemplazada en v13.js */
 /* Pinta SOLO los textos del Panel (cuadro Activos + 6 tarjetas + Año en curso).
    Separado de renderDash() porque debe poder llamarse después de que la timeline
    asíncrona haya rellenado HIST_CACHE: así las tarjetas Inicio Año/Media Anual,
    que dependen de precios históricos, se actualizan sin volver a redibujar
    gráficas (lo cual entraría en bucle al usarse desde mkSparkline). */
-function refreshDashCardsOnly(){
-  /* Recalcular todo con los datos más frescos disponibles */
-  const T=portfolioTotalsByType(heroFilter);
-  const cg=calcCAGR(heroFilter);
-  const cyFilt=currentYearReturn(heroFilter);
-  /* AÑO EN CURSO ahora respeta el filtro del selector de activos: si seleccionas
-     "Acciones", el bloque muestra los datos del año en curso solo para acciones. */
-  const cy=currentYearReturn(heroFilter);
-  setText('h-amt',fe(T.valOpen));
-  const ge=G('h-gain');if(ge){ge.textContent=(T.gain>=0?'+':'-')+fe(Math.abs(T.gain));ge.className='hg hide-val sm '+(T.gain>=0?'pos':'neg');}
-  setText('h-pct',fp(T.pct));setText('h-cagr','CAGR '+fp(cg,false));
-  setText('s-inv',fe(T.inv));
-  setText('s-inv-act','Activas: '+fe(T.openCost||0));
-  const sg=G('s-gain');if(sg){sg.textContent=(T.gain>=0?'+':'-')+fe(Math.abs(T.gain));sg.className='sv hide-val sm '+(T.gain>=0?'g':'r');}
-  const st=G('s-tot');if(st){st.textContent=fp(T.pct);st.className='sv '+(T.pct>=0?'g':'r');}
-  const sr=G('s-real');
-  if(sr){
-    const sign=T.realizedPL>=0?'+':'-';
-    sr.textContent=sign+fe(Math.abs(T.realizedPL));
-    sr.className='sv hide-val sm '+(T.realizedPL>0?'g':T.realizedPL<0?'r':'');
-  }
-  /* Sub-línea: neto estimado después de impuestos (solo si hay ganancia realizada) */
-  const srn=G('s-real-net');
-  if(srn){
-    const at=realizedAfterTax(T.realizedPL);
-    if(T.realizedPL>0.005){
-      const sgn=at.net>=0?'+':'-';
-      srn.textContent='Neto '+sgn+fe(Math.abs(at.net))+' ('+at.rate+'%)';
-      srn.style.display='';
-    }else{
-      /* sin ganancia realizada no hay impuesto que estimar */
-      srn.textContent='';
-      srn.style.display='none';
-    }
-  }
-  /* CAGR (compuesto anualizado) en grande, Media anual histórica en pequeño */
-  const sBig=G('s-cagr-big');
-  if(sBig){
-    sBig.textContent=fp(cg,false);
-    sBig.className='sv '+(cg>=0?'c':'r');
-  }
-  const ma=meanAnnualReturn(heroFilter);
-  const sSub=G('s-mean-sub');
-  if(sSub){
-    if(ma==null)sSub.textContent='Media —';
-    else sSub.textContent='Media '+fp(ma);
-  }
-  const sy=G('s-yr');if(sy){sy.textContent=fp(cyFilt.rent);sy.className='sv '+(cyFilt.rent>=0?'gold':'r');}
-  if(typeof refreshVolatilityCard==='function')refreshVolatilityCard();
-  setText('yr-label',cy.year);
-  setText('yb-ini',fe(cy.valIni));setText('yb-act',fe(cy.valAct));
-  const yr=G('yb-rent');if(yr){yr.textContent=fp(cy.rent);yr.className='ybv lg '+(cy.rent>=0?'g':'r');}
-}
+/* [v13] refreshDashCardsOnly → reemplazada en v13.js */
 
-function renderDash(){
-  renderHeroFilter();
-  /* Pintar tarjetas (extraído para poder reutilizar desde mkSparkline async) */
-  refreshDashCardsOnly();
-  /* Donut + tabla anual: independientes del filtro */
-  const an=annualReturns();
-  /* Centro del donut de distribución = valor TOTAL de la cartera (no filtrado),
-     coherente con que el donut muestra siempre todos los tipos. */
-  const Tall=portfolioTotalsByType('Todos');
-  setText('dn-t',fe(Tall.valOpen));
-  const dr=distribution();
-  if(dr.length){
-    G('dist-rows').innerHTML=dr.map(d=>`<div class="dr"><div class="ddot" style="background:${d.color}"></div><div class="dnm">${d.type}</div><div class="dpc" style="color:${d.color}">${(d.pct*100).toFixed(0)}%</div><div class="dvl hide-val sm">${fe(d.val,true)}</div><div class="drt ${pc(d.rent)}">${fp(d.rent)}</div></div><div style="margin:-2px 0 6px;padding:0 0 0 24px"><div style="height:2px;background:var(--line);border-radius:2px;overflow:hidden"><div style="height:100%;width:${(d.pct*100).toFixed(1)}%;background:${d.color};border-radius:2px;transition:width .7s ease"></div></div></div>`).join('');
-  }else G('dist-rows').innerHTML='<div class="empty"><div class="ei">○</div>Sin posiciones todavía.<br>Añade operaciones en Cartera.</div>';
-  if(an.length){
-    G('ann-rows').innerHTML=an.map(a=>`<div class="arow arow-tap" onclick="openYearDetail(${a.year})"><div class="ayr">${a.year}${a.isCurrent?'<span style="font-size:9px;color:var(--w2)"> curso</span>':''}</div><div class="afin hide-val sm">${fe(a.valFin)}</div><div class="agn hide-val sm ${pc(a.gain)}">${a.gain>=0?'+':'-'}${fe(Math.abs(a.gain))}</div><div class="apc ${pc(a.rent)}">${fp(a.rent)}</div><div class="achev">›</div></div>`).join('');
-  }else G('ann-rows').innerHTML='<div class="empty"><div class="ei">○</div>Aún no hay años con operaciones.</div>';
-  setText('sync-s',(DB.lastSync?'Precio actualizado: '+DB.lastSync:'Toca ↺ para actualizar precios online'));
-  mkSparkline();mkDonut();mkDonutAcc();mkAnnBar();
-}
+/* [v13] renderDash → reemplazada en v13.js */
 
 /* ════ CARTERA ════ */
 let carteraTab='posiciones';
@@ -3627,29 +3455,7 @@ function togglePosSortMenu(){
     },50);
   }
 }
-function renderCartera(){
-  /* mini-resumen arriba */
-  const T=portfolioTotals();
-  const actCount=DB.assets.filter(a=>{
-    const m=assetMetrics(a);return m.units>1e-9;
-  }).length;
-  const cs=G('cart-sum');
-  if(cs){
-    const cls=T.pct>=0?'g':'r';
-    cs.innerHTML=`<div class="csum-card">
-      <div class="csum-l"><div class="csum-lbl">Valor</div><div class="csum-val hide-val sm">${fe(T.valOpen)}</div></div>
-      <div class="csum-l"><div class="csum-lbl">Posiciones</div><div class="csum-val">${actCount}</div></div>
-      <div class="csum-l"><div class="csum-lbl">Rent. total</div><div class="csum-val ${cls}">${fp(T.pct)}</div></div>
-      <button class="csum-sess" onclick="openCarteraSessionChart()" aria-label="Gráfica sesión cartera">📊</button>
-    </div>`;
-  }
-  /* Selector desplegable de tipo (mismo patrón que el del hero) */
-  const types=['Todos',...new Set(DB.assets.filter(a=>DB.ops.some(o=>o.aid===a.id)).map(a=>a.type))];
-  const cur=G('fb-sel-cur');if(cur)cur.textContent=carteraFilter;
-  const menu=G('fb-sel-menu');
-  if(menu)menu.innerHTML=types.map(t=>`<button class="fb-sel-opt${t===carteraFilter?' on':''}" onclick="event.stopPropagation();setCF('${t}')">${t}</button>`).join('');
-  renderPositions();renderOpsList();
-}
+/* [v13] renderCartera → reemplazada en v13.js */
 function setCF(t){
   carteraFilter=t;
   const cur=G('fb-sel-cur');if(cur)cur.textContent=t;
@@ -3735,7 +3541,7 @@ function renderPositions(){
        falla la red, no se pinta nada. Tras pulsar ↺ se actualiza. */
     const dp=window._DAYPCT&&window._DAYPCT.byId&&window._DAYPCT.byId[a.id];
     const dayChip=(dp&&dp.dayPct!=null)
-      ? `<span class="acard-day ${dp.dayPct>=0?'pos':'neg'}">${dp.dayPct>=0?'+':''}${(dp.dayPct*100).toFixed(2)}%</span>`
+      ? `<span class="acard-day ${dp.dayPct>=0?'pos':'neg'}">${fpS(dp.dayPct)}</span>`
       : '';
     /* Botón Explorar */
     const expBtn=a.ticker
@@ -3776,13 +3582,17 @@ function renderPositions(){
         <div class="ams">
           <div><div class="aml">Valor</div><div class="amv" style="color:${col}">${fe(m.valOpen)}</div></div>
           <div><div class="aml">Invertido</div><div class="amv">${fe(m.openCost)}</div></div>
-          <div><div class="aml">Rent. total</div><div class="amv ${pc(m.pct)}">${m.inv>0?fp(m.pct):'—'}</div></div>
+          <div><div class="aml">Rent. total</div><div class="amv ${pc(m.pct)}">${m.inv>0?fpS(m.pct):'—'}</div></div>
           <div><div class="aml">Ganancia total</div><div class="amv ${pc(m.gain)}">${m.gain>=0?'+':'-'}${fe(Math.abs(m.gain))}</div></div>
-          <div><div class="aml">Unidades · P.&nbsp;acción</div><div class="amv">${fn(m.units)}&nbsp;<small class="hide-val sm" style="color:var(--w3);font-weight:500">·&nbsp;${priceTxt}</small></div></div>
-          <div><div class="aml">Peso</div><div class="amv" style="color:var(--gold)">${(peso*100).toFixed(1)}%</div></div>
+          <div><div class="aml">Unidades · P.&nbsp;acción</div><div class="amv">${fmtQty(m.units)}&nbsp;<small class="hide-val sm" style="color:var(--w3);font-weight:500">·&nbsp;${priceTxt}</small></div></div>
+          <div><div class="aml">Peso</div><div class="amv" style="color:var(--gold)">${fmtNum(peso*100,1)}\u202f%</div></div>
         </div>
         <div class="abar"><div class="abf" style="width:${(peso*100).toFixed(1)}%;background:${col}"></div></div>
-        <button class="acard-det" onclick="event.stopPropagation();showAssetDetail('${a.id}')">Ver detalle del activo →</button>
+        <div class="acard-acts">
+          <button class="aact buy" onclick="event.stopPropagation();openQuickOp('${a.id}','C')">＋ Comprar</button>
+          ${closed?'':`<button class="aact sell" onclick="event.stopPropagation();openQuickOp('${a.id}','V')">− Vender</button>`}
+          <button class="aact" onclick="event.stopPropagation();showAssetDetail('${a.id}')">Detalle</button>
+        </div>
       </div>
     </div>`;
   }).join('');
@@ -3836,30 +3646,7 @@ function togglePosCard(aid){
   if(!el)return;
   el.classList.toggle('acard-coll');
 }
-function renderOpsList(){
-  const ops=[...DB.ops].sort((a,b)=>b.dt.localeCompare(a.dt));
-  const list=G('ops-list');
-  if(!ops.length){list.innerHTML='<div class="empty"><div class="ei">○</div>Sin operaciones registradas.</div>';opsSelectMode=false;updateOpsBar();return;}
-  const M={C:{cls:'B',lbl:'COMP'},V:{cls:'V',lbl:'VENT'},D:{cls:'D',lbl:'DIV'}};
-  list.innerHTML=ops.map(op=>{
-    const a=DB.assets.find(x=>x.id===op.aid);
-    const t=M[op.t]||{cls:'B',lbl:op.t};
-    const tot=op.q*op.p+(op.f||0);
-    const c=op.t==='V'?'var(--g)':op.t==='D'?'var(--gold)':'var(--r)';
-    const s=op.t==='V'?'+':op.t==='D'?'+':'-';
-    const sel=opsSelected.has(op.id);
-    return `<div class="opcard${opsSelectMode?' selmode':''}${sel?' selected':''}" ${opsSelectMode?`onclick="toggleOpSelect(${op.id})"`:''}>
-      ${opsSelectMode?`<div class="op-check${sel?' on':''}">${sel?'✓':''}</div>`:''}
-      <div class="opb ${t.cls}">${t.lbl}</div>
-      <div class="opi"><div class="opnm">${a?a.name:op.aid}</div><div class="opdt">${op.dt} · ${fn(op.q)} ${op.t==='D'?'':'@ '+fe(op.p)}</div></div>
-      <div class="opr">
-        <div class="opam" style="color:${c}">${s}${fe(op.t==='D'?op.q*op.p:tot)}</div>
-        ${opsSelectMode?'':`<div class="opdel" onclick="event.stopPropagation();delOp(${op.id})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>`}
-      </div>
-    </div>`;
-  }).join('');
-  updateOpsBar();
-}
+/* [v13] renderOpsList → reemplazada en v13.js */
 /* ── Multiselección de operaciones ── */
 function toggleOpsSelectMode(){
   opsSelectMode=!opsSelectMode;
@@ -3982,58 +3769,9 @@ function confirmDelAsset(id){
 }
 
 /* ════ AÑADIR OPERACIÓN — con desplegable de catálogo precreado ════ */
-function openAddOp(presetAid){
-  /* construir desplegable agrupado por tipo */
-  const list=assetPickerList();
-  const byType={};
-  list.forEach(a=>{(byType[a.type]=byType[a.type]||[]).push(a);});
-  let optsHtml='';
-  TYPES.forEach(tp=>{
-    if(!byType[tp])return;
-    optsHtml+=`<optgroup label="${tp}">`;
-    byType[tp].forEach(a=>{
-      optsHtml+=`<option value="${a.id}"${a.id===presetAid?' selected':''}>${a.inPortfolio?'● ':''}${a.name}</option>`;
-    });
-    optsHtml+='</optgroup>';
-  });
-  openSheet(`<div class="shttl">Nueva operación</div>
-    <div class="shp" style="margin-bottom:14px">Elige un activo del catálogo. Si aún no está en tu cartera, se creará automáticamente al guardar.</div>
-    <div class="shf"><label class="shlbl">ACTIVO (● = ya en tu cartera)</label>
-      <select class="shsel" id="o-aid">${optsHtml}</select>
-    </div>
-    <div class="shf"><label class="shlbl">TIPO DE OPERACIÓN</label>
-      <select class="shsel" id="o-t" onchange="opTypeChange()">
-        <option value="C">COMPRA</option><option value="V">VENTA</option><option value="D">DIVIDENDO</option>
-      </select>
-    </div>
-    <div class="shf"><label class="shlbl">FECHA</label><input class="shi" type="date" id="o-dt" value="${new Date().toISOString().slice(0,10)}"></div>
-    <div class="shf"><label class="shlbl" id="o-ql">CANTIDAD (unidades)</label><input class="shi" type="number" id="o-q" placeholder="0" step="any" min="0"></div>
-    <div class="shf"><label class="shlbl" id="o-pl">PRECIO POR UNIDAD</label><input class="shi" type="number" id="o-p" placeholder="0.00" step="any" min="0"></div>
-    <div class="shf"><label class="shlbl">COMISIÓN</label><input class="shi" type="number" id="o-f" placeholder="0.00" step="any" min="0" value="0"></div>
-    <div class="shrow"><button class="bok" onclick="saveOp()">Guardar operación</button><button class="bcancel" onclick="closeSheet()">Cancelar</button></div>
-    <div style="margin-top:12px;text-align:center"><a onclick="closeSheet();setTimeout(openCustomAsset,350)" style="font-size:11px;color:var(--c);cursor:pointer">¿No está en la lista? Crear activo personalizado</a></div>`);
-}
-function opTypeChange(){
-  const t=G('o-t')?.value;
-  if(t==='D'){G('o-ql').textContent='Nº PARTICIPACIONES (o deja 1)';G('o-pl').textContent='IMPORTE DIVIDENDO POR UNIDAD';}
-  else if(t==='V'){G('o-ql').textContent='CANTIDAD VENDIDA';G('o-pl').textContent='PRECIO DE VENTA';}
-  else{G('o-ql').textContent='CANTIDAD (unidades)';G('o-pl').textContent='PRECIO DE COMPRA';}
-}
-function saveOp(){
-  const aid=G('o-aid')?.value,t=G('o-t')?.value,dt=G('o-dt')?.value;
-  let q=parseFloat(G('o-q')?.value)||0;
-  const p=parseFloat(G('o-p')?.value)||0,f=parseFloat(G('o-f')?.value)||0;
-  if(!aid||!dt){showToast('Rellena activo y fecha');return;}
-  if(t==='D'&&q===0)q=1;
-  if(q<=0&&t!=='D'){showToast('Introduce una cantidad');return;}
-  /* materializar el activo desde el catálogo si no existe */
-  if(!DB.assets.some(a=>a.id===aid)){
-    const preset=PRESET_ASSETS.find(p=>p.id===aid);
-    if(preset)DB.assets.push(JSON.parse(JSON.stringify(preset)));
-  }
-  DB.ops.push({id:Date.now(),aid,t,dt,q,p,f});
-  saveDB();closeSheet();renderAll();showToast('Operación guardada ✓');
-}
+/* [v13] openAddOp → reemplazada en v13.js */
+/* [v13] opTypeChange → reemplazada en v13.js */
+/* [v13] saveOp → reemplazada en v13.js */
 /* Activo personalizado (fuera de catálogo) */
 function openCustomAsset(){
   const to=TYPES.map(t=>`<option>${t}</option>`).join('');
@@ -5765,7 +5503,9 @@ const ISIN_TICKER={
   'FR0000121014':'MC.PA','CA21037X1006':'CSU.TO',
   /* ETFs iShares S&P 500 (varias clases y bolsas) */
   'IE00B5BMR087':'CSPX.L',    /* iShares Core S&P 500 USD (Acc) — Londres en USD */
-  'IE00BYX5MX67':'SXR8.DE',   /* iShares Core S&P 500 EUR (Acc) — Xetra */
+  /* IE00BYX5MX67 es el FONDO Fidelity S&P 500 P EUR Acc (no cotiza como
+     SXR8): se resuelve automáticamente buscando el ISIN en Yahoo. */
+  'GB00BVGBY890':'ZEG.L',     /* Zegona Communications — Londres (GBp) */
   'IE0031442068':'IUSA.L',    /* iShares Core S&P 500 USD (Dist) */
   /* Otros ETFs comunes */
   'IE00B4L5Y983':'IWDA.AS',   /* iShares MSCI World */
@@ -5937,116 +5677,15 @@ function dedupeAssets(){
 }
 
 /* ── SYNC precios cartera ── */
-async function fetchAllPrices(){
-  let upd=0,fail=0;
-  /* ── Criptomonedas vía CoinGecko ── */
-  const cgas=DB.assets.filter(a=>a.cg);
-  if(cgas.length){
-    /* hasta 2 intentos */
-    for(let attempt=0;attempt<2&&cgas.some(a=>!a._priceOK);attempt++){
-      try{
-        const pending=cgas.filter(a=>!a._priceOK);
-        const url='https://api.coingecko.com/api/v3/simple/price?ids='+
-          pending.map(a=>a.cg).join(',')+'&vs_currencies=usd';
-        const txt=await smartFetch(url,{cache:0,tryDirect:true,validate:t=>t.includes('{')});
-        const data=JSON.parse(txt);
-        pending.forEach(a=>{const p=data[a.cg]&&data[a.cg].usd;if(p&&p>0){a.price=p;a.currency='USD';a._priceOK=true;}});
-      }catch(e){}
-    }
-  }
-  /* ── Acciones/ETFs/fondos vía fetchChart (Stooq+Yahoo) ── */
-  const yas=DB.assets.filter(a=>a.ticker&&!a.cg);
-  /* función que actualiza un activo, con la marca _priceOK */
-  const updateOne=async(a)=>{
-    try{
-      const r=await fetchBestPrice(a.ticker);
-      if(r&&r.price>0){
-        a.price=r.price;a._priceOK=true;
-        if(r.currency){
-          /* preservar GBp (peniques) tal cual; el resto en mayúsculas */
-          const c=r.currency;
-          a.currency=(c==='GBp'||c==='GBX'||c==='gbx')?'GBp':c.toUpperCase();
-        }
-        if(a.needsPriceSync)delete a.needsPriceSync;
-        return true;
-      }
-    }catch(e){}
-    return false;
-  };
-  /* procesar en lotes de 3 en paralelo (más rápido y aún estable) */
-  const BATCH=3;
-  for(let i=0;i<yas.length;i+=BATCH){
-    const batch=yas.slice(i,i+BATCH);
-    await Promise.all(batch.map(updateOne));
-    if(i+BATCH<yas.length)await new Promise(r=>setTimeout(r,200));
-  }
-  /* ── REINTENTO de los que fallaron (hasta 2 pasadas más) ── */
-  for(let attempt=0;attempt<2;attempt++){
-    const failed=yas.filter(a=>!a._priceOK);
-    if(!failed.length)break;
-    setText('sync-s','Reintentando '+failed.length+' activos…');
-    for(let i=0;i<failed.length;i+=BATCH){
-      const batch=failed.slice(i,i+BATCH);
-      await Promise.all(batch.map(updateOne));
-      if(i+BATCH<failed.length)await new Promise(r=>setTimeout(r,300));
-    }
-  }
-  /* recuento final y limpieza de marcas */
-  DB.assets.forEach(a=>{
-    if(a.ticker||a.cg){
-      if(a._priceOK)upd++;else fail++;
-      delete a._priceOK;
-    }
-  });
-  DB.lastSync=new Date().toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
-  saveDB();
-  return {upd,fail};
-}
-async function doSync(){
-  const btn=G('sync-btn');if(!btn)return;
-  if(!DB.assets.length){showToast('No hay activos que actualizar');return;}
-  primeAudio();
-  btn.classList.add('spin');
-  setText('sync-s','Conectando y descargando precios…');
-  try{
-    if(typeof loadFxRates==='function')await loadFxRates();
-    const r=await fetchAllPrices();
-    showToast('✓ '+r.upd+' precios actualizados'+(r.fail?' · '+r.fail+' sin datos':''));
-    setText('sync-s','✓ Precio actualizado: '+DB.lastSync);
-    renderAll();
-    chime();
-    /* % del día en SEGUNDO PLANO: no bloquea el sync.
-       Cuando llegue, re-renderizamos para que los chips aparezcan en cada tarjeta. */
-    fetchPortfolioDayPct().then(dp=>{
-      window._DAYPCT=dp;
-      try{renderCartera();renderDash();}catch(e){}
-    }).catch(e=>{window._DAYPCT=null;});
-  }catch(e){showToast('Error de conexión');setText('sync-s','Error al actualizar');}
-  btn.classList.remove('spin');
-}
+/* [v13] fetchAllPrices → reemplazada en v13.js */
+/* [v13] doSync → reemplazada en v13.js */
 
 /* ── MODAL ── */
 function openSheet(html){G('sbody').innerHTML=html;G('overlay').classList.add('on');G('sheet').classList.add('on');}
 function closeSheet(){G('overlay').classList.remove('on');G('sheet').classList.remove('on');}
 /* ── Modales que muestran las gráficas pesadas (evolución y multi-activo) ──
    Reutilizan los canvases del DOM moviéndolos temporalmente dentro del sheet. */
-function openEvolutionChart(){
-  const filtTxt=heroFilter==='Todos'?'todos los activos':'solo '+heroFilter;
-  openSheet(`<div class="shttl">📈 Evolución <span style="font-size:11px;color:var(--w3);font-weight:500">· ${filtTxt}</span></div>
-    <div class="rng-row">
-      <button class="rng" data-r="6" onclick="setPatrRange(6)">6M</button>
-      <button class="rng" data-r="12" onclick="setPatrRange(12)">1A</button>
-      <button class="rng" data-r="24" onclick="setPatrRange(24)">2A</button>
-      <button class="rng on" data-r="0" onclick="setPatrRange(0)">Todo</button>
-    </div>
-    <div class="cc cc-pos" style="height:260px">
-      <canvas id="c-pt" height="260"></canvas>
-      <div class="cc-pct" id="c-pt-pct"></div>
-    </div>
-    <div style="font-size:11px;color:var(--w3);text-align:center;margin-top:6px">Pulsa la línea para ver el valor exacto en cada momento</div>
-    <div class="shrow"><button class="bok" onclick="closeSheet()">Cerrar</button></div>`);
-  setTimeout(()=>{if(typeof mkPatr==='function')mkPatr();},80);
-}
+/* [v13] openEvolutionChart → reemplazada en v13.js */
 function openMultiAssetChart(){
   openSheet(`<div class="shttl">📊 Rentabilidad por activo<span class="note-ic" style="margin-left:8px" onclick="event.stopPropagation();explain('multi-asset')">?</span></div>
     <div class="trow" id="tgl-row"></div>
@@ -6059,8 +5698,12 @@ let _sy=0;
 document.addEventListener('DOMContentLoaded',()=>{
   const sh=G('sheet');
   if(sh){
-    sh.addEventListener('touchstart',e=>{_sy=e.touches[0].clientY;},{passive:true});
-    sh.addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-_sy>70)closeSheet();},{passive:true});
+    let _syTop=0,_syOk=false;
+    sh.addEventListener('touchstart',e=>{_sy=e.touches[0].clientY;_syTop=sh.scrollTop;
+      _syOk=!e.target.closest('input,canvas,textarea,select,.qo-grid,.pv-rng,.trow');},{passive:true});
+    sh.addEventListener('touchend',e=>{
+      if(_syOk&&_syTop<=0&&sh.scrollTop<=0&&e.changedTouches[0].clientY-_sy>90)closeSheet();
+    },{passive:true});
   }
 });
 let _tt;
@@ -6120,7 +5763,9 @@ function setAutoSync(on){
   localStorage.setItem('cv6_autoSync',on?'1':'0');
   showToast(on?'Se actualizarán precios al abrir la app':'No se actualizarán precios al abrir');
 }
-function isAutoSyncEnabled(){return localStorage.getItem('cv6_autoSync')==='1';}
+/* v13: activado salvo que el usuario lo apague; las actualizaciones automáticas
+   solo usan fuentes gratuitas y nunca gastan la clave FMP. */
+function isAutoSyncEnabled(){return localStorage.getItem('cv6_autoSync')!=='0';}
 function G(id){return document.getElementById(id);}
 function setText(id,v){const e=G(id);if(e)e.textContent=v;}
 function renderAll(){
@@ -6148,78 +5793,7 @@ function initPrivacy(){
   if(on)document.body.classList.add('private');
   applyPrivacyIcon(on);
 }
-document.addEventListener('DOMContentLoaded',()=>{
-  try{
-    initDB();
-    if(typeof dedupeAssets==='function')dedupeAssets();
-    if(chartReady())initChartDefaults();
-    /* pintar versión visible para verificar que el build cargado es el último */
-    const vt=document.getElementById('ver-chip');
-    if(vt&&typeof APP_VERSION!=='undefined')vt.textContent=APP_VERSION;
-    /* Cargar FX guardados ANTES del primer render: si no, todos los assetMetrics
-       calculan con tipos de cambio cero o defaults, y las tarjetas muestran
-       cifras incorrectas hasta que el usuario interactúa con el selector. */
-    try{
-      const saved=JSON.parse(localStorage.getItem('cv6_fx')||'null');
-      if(saved&&saved.r&&typeof FX_RATES!=='undefined'){
-        Object.assign(FX_RATES,saved.r);
-        if(typeof FX_LOADED!=='undefined')FX_LOADED=true;
-      }
-    }catch(e){}
-    renderAll();
-    initPrivacy();
-    /* refresco de tipos de cambio desde red en segundo plano */
-    if(typeof loadFxRates==='function'){
-      loadFxRates().then(ok=>{if(ok)renderAll();});
-    }
-    /* Hidratar el cache de %día desde localStorage: aparece en las tarjetas
-       de Cartera al abrir la app sin pulsar ↺. Si han pasado más de 4 horas
-       desde el último fetch, lo relanzamos en background (sin gastar APIs
-       de FMP — Yahoo es gratis). */
-    if(typeof hydrateDayPctCache==='function')hydrateDayPctCache();
-    if(typeof shouldRefreshDayPct==='function'&&shouldRefreshDayPct()&&DB.assets.length){
-      setTimeout(()=>{
-        fetchPortfolioDayPct().then(()=>{
-          /* re-render solo Cartera (lo demás no depende del %día) */
-          try{renderCartera();}catch(e){}
-        }).catch(()=>{});
-      },1500);  /* espera a que el primer paint termine */
-    }
-    /* actualización automática de precios al abrir la app: opcional.
-       Por defecto DESACTIVADA para no quemar llamadas al API gratis. */
-    const autoSyncOn=localStorage.getItem('cv6_autoSync')==='1';
-    if(DB.assets.length&&autoSyncOn){
-      setTimeout(()=>{
-        setText('sync-s','Actualizando precios…');
-        const btn=G('sync-btn');if(btn)btn.classList.add('spin');
-        fetchAllPrices().then(()=>{
-          setText('sync-s','Cargando histórico…');
-          /* precargar histórico real: imprescindible para la rentabilidad anual */
-          return (typeof preloadHistory==='function')?preloadHistory():null;
-        }).then(()=>{
-          if(btn)btn.classList.remove('spin');
-          setText('sync-s','✓ Precio actualizado: '+DB.lastSync);
-          renderAll();
-        }).catch(()=>{if(btn)btn.classList.remove('spin');renderAll();});
-      },900);
-    }
-    /* Detección de modo "instalada en pantalla de inicio".
-       Marcamos body.pwa por si algún estilo lo necesita. No tocamos
-       las alturas del nav: iOS no permite a una PWA pintar más allá
-       del viewport reportado (797px en iPhone 13). */
-    try{
-      const isPWA = window.navigator.standalone===true
-        || window.matchMedia('(display-mode:standalone)').matches
-        || window.matchMedia('(display-mode:fullscreen)').matches;
-      if(isPWA)document.body.classList.add('pwa');
-    }catch(e){}
-    if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-  }catch(err){
-    console.error('Boot error:',err);
-    const main=G('main');
-    if(main)main.innerHTML='<div style="padding:40px 20px;text-align:center;color:#ff6b7a;font-size:14px"><div style="font-size:32px;margin-bottom:16px">⚠</div><div style="color:#f4f8ff;font-weight:700;margin-bottom:8px">Error al iniciar</div><div style="color:#aebfd4;font-size:12px;margin-bottom:20px">'+err.message+'</div><button onclick="localStorage.removeItem(\'cv6\');location.reload()" style="padding:12px 24px;background:#22d3ee;border:none;border-radius:9px;color:#07101f;font-weight:700;font-size:14px;cursor:pointer">Restablecer e intentar de nuevo</button></div>';
-  }
-});
+/* [v13] arranque → reemplazado en v13.js (bootV13) */
 
 /* ── Sesión bursátil: modal con gráfica intradía ──
    Si el filtro del hero es "Todos", muestra la curva agregada de TODA la
@@ -6803,6 +6377,1699 @@ function clearAnalista(){
   analistaHistory=[];
   showToast('Conversación reiniciada');
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   MI CARTERA · v13
+   Rediseño de: motor de precios, línea temporal diaria, gráfico con
+   rangos, selector rápido de vistas y alta de operaciones.
+   Este archivo se concatena DESPUÉS de legacy.js. Las funciones que
+   reemplaza se han eliminado de legacy.js (ver strip.py).
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ════ 0 · FORMATO ════ */
+/* Número con separador de miles SIEMPRE (es-ES no agrupa 4 cifras por defecto). */
+function fmtNum(a,dec){
+  const s=Math.abs(a).toFixed(dec);
+  const parts=s.split('.');
+  const ent=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  return parts[1]?ent+','+parts[1]:ent;
+}
+/* Euros (valor absoluto, como antes): 2 decimales por debajo de 1.000 €. */
+function fe(v){
+  if(v==null||isNaN(v))return '€0';
+  const a=Math.abs(v);
+  return '€'+fmtNum(a,a<1000?2:0);
+}
+/* Euros con signo y siempre 2 decimales (variaciones). */
+function feS(v){
+  if(v==null||isNaN(v))return '—';
+  return (v>=0?'+':'−')+'€'+fmtNum(Math.abs(v),2);
+}
+/* Porcentaje con signo y 2 decimales, coma decimal. */
+function fpS(v){
+  if(v==null||isNaN(v))return '—';
+  return (v>=0?'+':'−')+fmtNum(Math.abs(v*100),2)+'\u202f%';
+}
+function normCur(c){
+  if(!c)return null;
+  if(c==='GBp'||c==='GBX'||c==='gbx')return 'GBp';
+  return String(c).toUpperCase();
+}
+function _dayKey(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function _todayKey(){return _dayKey(new Date());}
+function _keyTs(k){return Date.parse(k.slice(0,10)+'T12:00:00')/1000;}
+const _MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function fDate(ts,withYear){
+  const d=new Date(ts*1000);
+  return d.getDate()+' '+_MES[d.getMonth()]+(withYear===false?'':' '+d.getFullYear());
+}
+function fTime(ts){
+  const d=new Date(ts*1000);
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function relTime(ms){
+  const s=Math.max(0,(Date.now()-ms)/1000);
+  if(s<45)return 'ahora mismo';
+  if(s<3600)return 'hace '+Math.round(s/60)+' min';
+  const d=new Date(ms),now=new Date();
+  if(_dayKey(d)===_dayKey(now))return 'hoy a las '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const y=new Date(now);y.setDate(y.getDate()-1);
+  if(_dayKey(d)===_dayKey(y))return 'ayer a las '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  return 'el '+d.getDate()+' '+_MES[d.getMonth()];
+}
+function _esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* Ejecuta tareas asíncronas con un máximo de N en paralelo. */
+async function pool(items,n,fn){
+  let i=0;
+  const workers=new Array(Math.min(n,items.length)).fill(0).map(async()=>{
+    while(i<items.length){const it=items[i++];try{await fn(it);}catch(e){}}
+  });
+  await Promise.all(workers);
+}
+
+/* ════ 1 · RED: carrera de proxies escalonada con ranking aprendido ════
+   Antes se lanzaban los 6 proxies a la vez en cada petición y se esperaba
+   hasta 13 s. Ahora: primero los 2 que mejor han funcionado en ESTE
+   dispositivo; si en 1,5 s no hay respuesta válida (o fallan), se suma el
+   resto. El ganador cancela a los demás. El ranking se guarda en
+   localStorage, así que tras la primera actualización va directo al
+   proxy bueno. */
+const _PRX_KEY='cv6_proxyRank';
+let _PRX={};
+try{_PRX=JSON.parse(localStorage.getItem(_PRX_KEY)||'{}')||{};}catch(e){_PRX={};}
+let _prxDirty=false;
+function _prxScore(i){
+  const s=_PRX[i]||{ok:0,fail:0,ms:2500};
+  return (s.ok+1)/(s.ok+s.fail+2)-Math.min(s.ms,12000)/30000;
+}
+function _prxNote(i,ok,ms){
+  const s=_PRX[i]||{ok:0,fail:0,ms:2500};
+  s.ok*=0.92;s.fail*=0.92;               /* lo antiguo pesa menos */
+  if(ok){s.ok+=1;s.ms=Math.round(s.ms*0.6+ms*0.4);}else s.fail+=1;
+  _PRX[i]=s;_prxDirty=true;
+}
+setInterval(()=>{
+  if(!_prxDirty)return;_prxDirty=false;
+  try{localStorage.setItem(_PRX_KEY,JSON.stringify(_PRX));}catch(e){}
+},5000);
+
+function raceFetch(url,validate,opts){
+  opts=opts||{};
+  const order=PROXIES.map((_,i)=>i).sort((a,b)=>_prxScore(b)-_prxScore(a));
+  const first=order.slice(0,2),rest=order.slice(2);
+  return new Promise((resolve,reject)=>{
+    let settled=false,pending=0,restOn=false;
+    const ctrls=[];
+    const finish=()=>{
+      if(settled)return;
+      if(!restOn){launchRest();return;}
+      if(pending<=0){settled=true;reject(new Error('sin conexión'));}
+    };
+    const fire=i=>{
+      let target;
+      try{target=PROXIES[i](url);}catch(e){return;}
+      pending++;
+      const ac=new AbortController();ctrls.push(ac);
+      const timer=setTimeout(()=>{try{ac.abort();}catch(e){}},opts.timeout||9000);
+      const t0=Date.now();
+      fetch(target,{signal:ac.signal,headers:{'x-requested-with':'XMLHttpRequest'}})
+        .then(r=>r.ok?r.text():Promise.reject(new Error('http '+r.status)))
+        .then(txt=>{
+          clearTimeout(timer);pending--;
+          if(settled)return;
+          if(txt&&txt.length>2&&(!validate||validate(txt))){
+            settled=true;_prxNote(i,true,Date.now()-t0);
+            ctrls.forEach(c=>{if(c!==ac){try{c.abort();}catch(e){}}});
+            resolve(txt);
+          }else{_prxNote(i,false);finish();}
+        })
+        .catch(()=>{clearTimeout(timer);pending--;if(!settled){_prxNote(i,false);finish();}});
+    };
+    const launchRest=()=>{
+      if(restOn||settled)return;restOn=true;
+      rest.forEach(fire);
+      if(pending<=0&&!settled){settled=true;reject(new Error('sin proxies'));}
+    };
+    first.forEach(fire);
+    setTimeout(launchRest,opts.stagger||1500);
+    if(pending===0)launchRest();
+  });
+}
+
+/* ════ 2 · DATOS EN VIVO ════
+   Una sola petición por activo (Yahoo chart, rango 1 día, velas de 5 min)
+   devuelve TODO lo necesario: precio actual, cierre anterior (=% del día),
+   divisa y la curva de la sesión. Se guarda en LIVE y en localStorage para
+   que al abrir la app los datos ya estén ahí. */
+const LIVE_KEY='cv6_live';
+let LIVE={};
+try{
+  const o=JSON.parse(localStorage.getItem(LIVE_KEY)||'null');
+  if(o&&o.v===1&&o.d)LIVE=o.d;
+}catch(e){LIVE={};}
+function persistLive(){
+  try{localStorage.setItem(LIVE_KEY,JSON.stringify({v:1,d:LIVE}));}catch(e){}
+}
+
+/* Yahoo chart genérico. qs = parámetros de consulta. */
+async function yChart(sym,qs,cacheMs){
+  const hosts=['query1.finance.yahoo.com','query2.finance.yahoo.com'];
+  if(sym.length%2)hosts.reverse();      /* reparte carga entre los dos hosts */
+  for(const host of hosts){
+    try{
+      const url='https://'+host+'/v8/finance/chart/'+encodeURIComponent(sym)+'?'+qs;
+      const txt=await smartFetch(url,{cache:cacheMs||0,validate:t=>t.indexOf('"chart"')>=0&&t.indexOf('"result"')>=0});
+      const j=JSON.parse(txt);
+      const r=j&&j.chart&&j.chart.result&&j.chart.result[0];
+      if(!r)continue;
+      const ts=r.timestamp||[];
+      const q=(r.indicators&&r.indicators.quote&&r.indicators.quote[0])||{};
+      const cl=q.close||[];
+      const t=[],c=[];
+      for(let i=0;i<ts.length;i++){
+        const v=cl[i];
+        if(v!=null&&isFinite(v)&&v>0){t.push(ts[i]);c.push(v);}
+      }
+      return {meta:r.meta||{},t,c};
+    }catch(e){}
+  }
+  return null;
+}
+
+/* Precio + cierre anterior + curva del día de un activo. */
+async function fetchLive(a){
+  if(!a||!a.ticker)return null;
+  const r=await yChart(a.ticker,'range=1d&interval=5m',0);
+  if(!r)return null;
+  const m=r.meta||{};
+  let p=+m.regularMarketPrice;
+  if(!(p>0)&&r.c.length)p=r.c[r.c.length-1];
+  if(!(p>0))return null;
+  let prev=+(m.chartPreviousClose!=null?m.chartPreviousClose:m.previousClose);
+  if(!(prev>0))prev=null;
+  return {p,prev,cur:normCur(m.currency),t:r.t,c:r.c,src:'Yahoo'};
+}
+
+/* CoinGecko en UNA petición para todas las criptos (respaldo). */
+async function cryptoBatch(list){
+  const ids=[...new Set(list.map(a=>a.cg).filter(Boolean))];
+  if(!ids.length)return {};
+  try{
+    const url='https://api.coingecko.com/api/v3/simple/price?ids='+ids.join(',')+'&vs_currencies=eur&include_24hr_change=true';
+    const txt=await smartFetch(url,{cache:0,tryDirect:true,validate:t=>t.indexOf('{')>=0});
+    return JSON.parse(txt)||{};
+  }catch(e){return {};}
+}
+
+/* Guarda un dato en vivo en el activo y en LIVE. */
+function applyLive(a,d){
+  a.price=d.p;
+  if(d.cur)a.currency=d.cur;
+  delete a.needsPriceSync;
+  a.pxTs=Date.now();
+  a.pxSrc=d.src||'';
+  const L={p:d.p,prev:d.prev||null,cur:d.cur||assetCurrency(a),ts:Date.now(),src:d.src||''};
+  if(d.t&&d.t.length>1){L.t=d.t;L.c=d.c;}
+  LIVE[a.id]=L;
+}
+
+/* Precio del día anterior válido para un activo (si el dato en vivo
+   corresponde al precio que tenemos guardado). */
+function _livePrev(a){
+  const L=LIVE[a.id];
+  if(!L||!(L.prev>0)||!(L.p>0)||!(a.price>0))return null;
+  if(Math.abs(a.price/L.p-1)>0.02)return null;   /* precio editado a mano */
+  return L;
+}
+
+/* Reconstruye window._DAYPCT (lo usan las fichas de Cartera). */
+function rebuildDayPct(){
+  const out={byId:{},totalPct:NaN,totalVal:0,totalPrev:0};
+  let v=0,pv=0;
+  DB.assets.forEach(a=>{
+    const L=_livePrev(a);if(!L)return;
+    const m=assetMetrics(a);if(m.units<=1e-9)return;
+    out.byId[a.id]={dayPct:a.price/L.prev-1,current:a.price,prevClose:L.prev};
+    v+=toEUR(m.units*a.price,L.cur);pv+=toEUR(m.units*L.prev,L.cur);
+  });
+  out.totalVal=v;out.totalPrev=pv;out.totalPct=pv>0?(v-pv)/pv:NaN;
+  window._DAYPCT=out;
+  return out;
+}
+
+/* Compatibilidad: algunas partes antiguas piden el % del día. */
+async function fetchPortfolioDayPct(){
+  const age=Date.now()-(DB.lastSyncTs||0);
+  if(age>10*60*1000)await syncPrices({silent:true});
+  return rebuildDayPct();
+}
+
+/* ════ 3 · TIPOS DE CAMBIO RÁPIDOS ════ */
+async function loadFxFast(){
+  try{
+    const saved=JSON.parse(localStorage.getItem('cv6_fx')||'null');
+    if(saved&&saved.r){
+      Object.assign(FX_RATES,saved.r);FX_LOADED=true;
+      if(Date.now()-(saved.t||0)<6*3600*1000)return true;   /* BCE publica 1 vez al día */
+    }
+  }catch(e){}
+  try{return await loadFxRates();}catch(e){return false;}
+}
+
+/* ════ 4 · ACTUALIZACIÓN DE PRECIOS ════ */
+let _syncP=null;
+let _lastSyncFailed=[];
+const SYNC_UI={
+  start(n){
+    const b=G('sync-bar');if(b){b.classList.add('on');b.firstElementChild.style.width='4%';}
+    const s=G('sync-btn');if(s)s.classList.add('spin');
+    this.msg('Actualizando precios · 0/'+n);
+  },
+  progress(d,n){
+    const b=G('sync-bar');if(b)b.firstElementChild.style.width=Math.max(4,Math.round(d/n*100))+'%';
+    this.msg('Actualizando precios · '+d+'/'+n);
+  },
+  end(){
+    const b=G('sync-bar');
+    if(b){b.firstElementChild.style.width='100%';setTimeout(()=>{b.classList.remove('on');b.firstElementChild.style.width='0';},450);}
+    const s=G('sync-btn');if(s)s.classList.remove('spin');
+    renderFreshness();
+  },
+  msg(t){const e=G('sync-s');if(e){e.innerHTML='<span class="fr-dot busy"></span>'+_esc(t);}}
+};
+
+async function syncPrices(opts){
+  opts=opts||{};
+  if(_syncP)return _syncP;
+  _syncP=(async()=>{
+    const t0=Date.now();
+    /* activos con posición o con operaciones primero; luego el resto */
+    const withOps=new Set(DB.ops.map(o=>o.aid));
+    const list=DB.assets.filter(a=>(a.ticker||a.cg)&&withOps.has(a.id));
+    list.sort((x,y)=>assetMetrics(y).valOpen-assetMetrics(x).valOpen);
+    if(!list.length){renderFreshness();return {upd:0,fail:0,failed:[],ms:0};}
+    SYNC_UI.start(list.length);
+    const fxP=loadFxFast();
+    const cgP=cryptoBatch(list.filter(a=>a.cg));
+    let done=0,ok=0;const failed=[];
+    await pool(list,6,async a=>{
+      let d=null;
+      try{d=await fetchLive(a);}catch(e){}
+      if(!d&&a.cg){
+        const cg=(await cgP)[a.cg];
+        if(cg&&cg.eur>0){
+          const chg=cg.eur_24h_change;
+          d={p:cg.eur,prev:chg!=null?cg.eur/(1+chg/100):null,cur:'EUR',src:'CoinGecko'};
+        }
+      }
+      if(!d&&a.ticker){
+        try{const sq=await fetchStooqQuote(a.ticker);if(sq&&sq.price>0)d={p:sq.price,prev:null,cur:null,src:'Stooq'};}catch(e){}
+      }
+      /* la clave FMP solo se gasta en una actualización manual, nunca en las automáticas */
+      if(!d&&a.ticker&&opts.manual&&typeof hasApiKey==='function'&&hasApiKey()){
+        try{
+          const q=await apiQuoteGet('quote',{symbol:toApiSymbol(a.ticker)});
+          if(q&&q.close>0)d={p:+q.close,prev:+q.previous_close||null,cur:null,src:'FMP'};
+        }catch(e){}
+      }
+      if(d){applyLive(a,d);delete a.pxTry;ok++;}else{a.pxTry=Date.now();failed.push(a);}
+      done++;SYNC_UI.progress(done,list.length);
+      scheduleLiveRender();
+    });
+    await fxP;
+    DB.lastSyncTs=Date.now();
+    DB.lastSync=new Date().toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    _lastSyncFailed=failed.map(a=>a.name);
+    saveDB();persistLive();rebuildDayPct();
+    SYNC_UI.end();
+    renderAll();
+    /* en segundo plano: histórico diario y tickers que faltan (ISIN) */
+    setTimeout(()=>{
+      ensureHistory().then(ch=>{if(ch)renderDashLight();}).catch(()=>{});
+      autoResolveTickers().catch(()=>{});
+    },250);
+    return {upd:ok,fail:failed.length,failed,ms:Date.now()-t0};
+  })();
+  try{return await _syncP;}finally{_syncP=null;setTimeout(renderFreshness,0);}
+}
+
+/* Compatibilidad con resyncAll() y otras llamadas antiguas. */
+async function fetchAllPrices(){return await syncPrices({silent:true});}
+
+async function doSync(){
+  if(!DB.assets.length){showToast('No hay activos que actualizar');return;}
+  primeAudio();
+  const r=await syncPrices({manual:true});
+  if(!r)return;
+  const secs=(r.ms/1000).toLocaleString('es-ES',{maximumFractionDigits:1});
+  if(r.fail){
+    const names=r.failed.slice(0,2).map(a=>a.name.split(' ')[0]).join(', ');
+    showToast('✓ '+r.upd+' precios · '+r.fail+' sin datos ('+names+(r.fail>2?'…':'')+')');
+  }else showToast('✓ '+r.upd+' precios actualizados en '+secs+' s');
+  chime();
+}
+
+/* Repintado ligero mientras van llegando precios (máx. ~7 veces/s). */
+let _lrT=null;
+function scheduleLiveRender(){
+  if(_lrT)return;
+  _lrT=setTimeout(()=>{_lrT=null;liveRender();},140);
+}
+function liveRender(){
+  try{rebuildDayPct();}catch(e){}
+  try{if(curView==='dash'){refreshDashCardsOnly();PV.hero&&PV.hero.render({soft:true});renderViewChips();}}catch(e){console.warn(e);}
+  try{if(curView==='cartera'){renderCarteraSummary();renderPositions();}}catch(e){console.warn(e);}
+}
+
+/* Línea de frescura bajo la cabecera: verde <15 min, ámbar <6 h, gris más. */
+/* Activos con operaciones cuyo precio aún no se ha descargado nunca
+   (recién importados o recién añadidos). */
+function pricePending(retryMs){
+  const withOps=new Set(DB.ops.map(o=>o.aid)),now=Date.now();
+  return DB.assets.filter(a=>(a.ticker||a.cg)&&withOps.has(a.id)&&(a.needsPriceSync||!a.pxTs)
+    &&(retryMs==null||!a.pxTry||now-a.pxTry>retryMs));
+}
+function needsAutoSync(maxAgeMs){
+  if(!DB.assets.length)return false;
+  return Date.now()-(DB.lastSyncTs||0)>maxAgeMs||pricePending(5*60000).length>0;
+}
+function renderFreshness(){
+  const e=G('sync-s');if(!e||_syncP)return;
+  let ts=DB.lastSyncTs||0;
+  if(!ts&&DB.lastSync){
+    const m=String(DB.lastSync).match(/(\d{2})\/(\d{2})\/(\d{4}),?\s*(\d{2}):(\d{2})/);
+    if(m)ts=new Date(+m[3],+m[2]-1,+m[1],+m[4],+m[5]).getTime();
+  }
+  if(!ts){e.innerHTML='<span class="fr-dot old"></span>Toca aquí para descargar los precios';return;}
+  const pend=_lastSyncFailed.length?0:pricePending().length;
+  if(pend){e.innerHTML='<span class="fr-dot old"></span>'+(pend===1?'Falta 1 precio':'Faltan '+pend+' precios')+' · <span class="fr-act">actualizar</span>';return;}
+  const age=Date.now()-ts;
+  const cls=age<15*60000?'ok':age<6*3600000?'mid':'old';
+  const fail=_lastSyncFailed.length?' · <span class="fr-warn">'+_lastSyncFailed.length+' sin datos</span>':'';
+  const tip=age>=15*60000?' · <span class="fr-act">actualizar</span>':'';
+  e.innerHTML='<span class="fr-dot '+cls+'"></span>Precios '+relTime(ts)+fail+tip;
+}
+
+/* ════ 5 · HISTÓRICO DIARIO (para gráficos y rentabilidades) ════
+   El histórico antes se descargaba una vez y no se refrescaba nunca.
+   Ahora caduca a las 18 h, es DIARIO (antes semanal o mensual) y cubre
+   desde la primera operación de cada activo. */
+const HIST_TTL=18*3600*1000;
+let _histP=null;
+function _firstOpTs(aid){
+  let f=null;
+  DB.ops.forEach(o=>{if(o.aid===aid&&o.dt&&(!f||o.dt<f))f=o.dt;});
+  return f?_keyTs(f):Date.now()/1000;
+}
+async function ensureHistory(opts){
+  opts=opts||{};
+  if(_histP)return _histP;
+  _histP=(async()=>{
+    const now=Date.now();let changed=false;
+    const list=DB.assets.filter(a=>a.ticker&&DB.ops.some(o=>o.aid===a.id)).filter(a=>{
+      if(opts.force)return true;
+      const h=HIST_CACHE[a.id];
+      if(!h||h.flat||!h.series||h.series.length<5)return true;
+      if(!h.at||now-h.at>HIST_TTL)return true;
+      if(!h.short&&h.times[0]>_firstOpTs(a.id)+10*86400)return true;
+      return false;
+    });
+    await pool(list,4,async a=>{
+      const first=_firstOpTs(a.id);
+      const yrs=(now/1000-first)/(365*86400);
+      const range=yrs<0.9?'1y':yrs<1.9?'2y':yrs<4.8?'5y':'10y';
+      const iv=yrs<4.8?'1d':'1wk';
+      let r=null;
+      try{r=await yChart(a.ticker,'range='+range+'&interval='+iv,0);}catch(e){}
+      if(r&&r.c.length>5){
+        HIST_CACHE[a.id]={series:r.c,times:r.t,cur:normCur(r.meta.currency)||assetCurrency(a),at:Date.now(),
+          short:r.t[0]>first+10*86400};
+        changed=true;return;
+      }
+      try{
+        const s=await fetchStooqHistory(a.ticker,Math.ceil(yrs)+1);
+        if(s&&s.series.length>5){
+          HIST_CACHE[a.id]={series:s.series,times:s.times,cur:assetCurrency(a),at:Date.now(),short:s.times[0]>first+10*86400};
+          changed=true;return;
+        }
+      }catch(e){}
+      /* sin suerte: reintentar dentro de 1 h, no en cada apertura */
+      if(HIST_CACHE[a.id])HIST_CACHE[a.id].at=Date.now()-HIST_TTL+3600*1000;
+    });
+    if(changed){persistHistCache();tlInvalidate();}
+    return changed;
+  })();
+  try{return await _histP;}finally{_histP=null;}
+}
+/* Compatibilidad con llamadas antiguas */
+async function preloadHistory(){await ensureHistory();return true;}
+
+/* ════ 6 · TICKERS POR ISIN (búsqueda de Yahoo) ════
+   Para activos importados con ISIN pero sin ticker (p. ej. Zegona) o con
+   un ticker que claramente no corresponde (precio ×4 o ÷4 respecto a lo
+   que pagaste), busca el ISIN en Yahoo y valida el precio antes de
+   aceptarlo. Así nunca se asigna un instrumento equivocado. */
+async function yahooSearch(q){
+  const url='https://query2.finance.yahoo.com/v1/finance/search?q='+encodeURIComponent(q)+'&quotesCount=8&newsCount=0&listsCount=0';
+  try{
+    const txt=await smartFetch(url,{cache:600000,validate:t=>t.indexOf('"quotes"')>=0});
+    const j=JSON.parse(txt);
+    return (j.quotes||[]).filter(x=>x.symbol);
+  }catch(e){return [];}
+}
+function _lastOpPrice(aid){
+  const ops=DB.ops.filter(o=>o.aid===aid&&o.p>0&&(o.t==='C'||o.t==='V')).sort((x,y)=>y.dt.localeCompare(x.dt));
+  return ops.length?{p:ops[0].p,dt:ops[0].dt}:null;
+}
+async function autoResolveTickers(){
+  const now=Date.now();
+  const cands=DB.assets.filter(a=>a.isin&&DB.ops.some(o=>o.aid===a.id)&&!a.tickerManual)
+    .filter(a=>!a.ticker||a.tickerSuspect)
+    .filter(a=>!a.isinTry||now-a.isinTry>24*3600*1000);
+  if(!cands.length)return false;
+  let changed=false;
+  for(const a of cands){
+    a.isinTry=now;
+    const lp=_lastOpPrice(a.id);if(!lp)continue;
+    const quotes=await yahooSearch(a.isin);
+    for(const q of quotes.slice(0,4)){
+      const probe={ticker:q.symbol,type:a.type};
+      const d=await fetchLive(probe).catch(()=>null);
+      if(!d)continue;
+      const eur=toEUR(d.p,d.cur||assetCurrency(probe));
+      const ratio=eur/lp.p;
+      if(ratio>0.5&&ratio<2){
+        a.ticker=q.symbol;delete a.tickerSuspect;
+        applyLive(a,d);
+        if(typeof HIST_CACHE!=='undefined')delete HIST_CACHE[a.id];
+        changed=true;break;
+      }
+    }
+  }
+  if(changed){saveDB();persistLive();tlInvalidate();rebuildDayPct();renderAll();ensureHistory().then(c=>{if(c)renderDashLight();});}
+  else saveDB();
+  return changed;
+}
+/* Detecta tickers incoherentes (precio actual ×4 / ÷4 sobre lo pagado
+   en el último año) y corrige mapeos ISIN conocidos como erróneos. */
+function auditTickers(){
+  let fixed=0;
+  DB.assets.forEach(a=>{
+    /* IE00BYX5MX67 es el fondo Fidelity S&P 500 P EUR Acc, NO el ETF SXR8 */
+    if(a.isin==='IE00BYX5MX67'&&a.ticker==='SXR8.DE'&&!a.tickerManual){
+      a.ticker=null;a.price=(_lastOpPrice(a.id)||{}).p||a.price;a.currency='EUR';
+      if(typeof HIST_CACHE!=='undefined')delete HIST_CACHE[a.id];
+      fixed++;
+    }
+    if(!a.ticker||!a.isin||!(a.price>0)||a.tickerManual)return;
+    const lp=_lastOpPrice(a.id);if(!lp)return;
+    const age=(Date.now()/1000-_keyTs(lp.dt))/86400;if(age>365)return;
+    const r=toEUR(a.price,assetCurrency(a))/lp.p;
+    if(r>4||r<0.25){a.tickerSuspect=true;fixed++;}
+  });
+  if(fixed)saveDB();
+  return fixed;
+}
+
+/* ════ 7 · LÍNEA TEMPORAL DIARIA ÚNICA ════
+   Una sola fuente de verdad para gráfico, YTD, Año en curso, rentabilidad
+   anual y media. Por cada día hábil desde la primera operación:
+     V = valor de mercado de lo que tienes · I = todo lo invertido
+     P = todo lo recuperado en ventas · G = V + P − I · F = flujo del día
+   El último punto se iguala EXACTAMENTE a las tarjetas del Panel. */
+let _histVer=0;
+let _TLC={};
+function tlInvalidate(){_histVer++;_TLC={};}
+function _tlSig(){
+  let s=_histVer+':'+(FX_RATES.USD||0)+':'+(FX_RATES.GBP||0)+':'+(FX_RATES.CAD||0)+':'+_todayKey();
+  for(const a of DB.assets)s+='|'+a.id+a.type+(a.price||0)+(a.currency||'');
+  for(const o of DB.ops)s+=';'+o.id+o.aid+o.t+o.dt+o.q+o.p+(o.f||0);
+  if(DB.hist)s+='#'+JSON.stringify(DB.hist);
+  return s;
+}
+function getTimeline(filterType){
+  const f=filterType||'Todos';
+  const sig=_tlSig();
+  const c=_TLC[f];
+  if(c&&c.sig===sig)return c.tl;
+  const tl=_buildTL(f);
+  _TLC[f]={sig,tl};
+  return tl;
+}
+/* Precio en EUR de un activo en un instante: histórico real si es fiable;
+   si no (sin ticker, ticker equivocado, divisa incoherente), interpolación
+   entre los precios de tus propias operaciones y el precio actual. */
+function _pricer(a,aops){
+  const cur=assetCurrency(a);
+  const nowEUR=toEUR(a.price||0,cur);
+  const nowTs=Date.now()/1000;
+  const anc=aops.filter(o=>o.p>0).map(o=>[_keyTs(o.dt),o.p]);
+  if(nowEUR>0)anc.push([nowTs,nowEUR]);
+  anc.sort((x,y)=>x[0]-y[0]);
+  const interp=ts=>{
+    if(!anc.length)return 0;
+    if(ts<=anc[0][0])return anc[0][1];
+    for(let j=1;j<anc.length;j++){
+      if(ts<=anc[j][0]){
+        const t0=anc[j-1][0],p0=anc[j-1][1],t1=anc[j][0],p1=anc[j][1];
+        return t1===t0?p1:p0+(p1-p0)*(ts-t0)/(t1-t0);
+      }
+    }
+    return anc[anc.length-1][1];
+  };
+  const h=(typeof HIST_CACHE!=='undefined')?HIST_CACHE[a.id]:null;
+  if(!h||h.flat||!h.series||h.series.length<5)return interp;
+  const hcur=h.cur||cur;
+  const tFirst=h.times[0],tLast=h.times[h.times.length-1];
+  /* ¿la serie es del mismo instrumento? comparar con lo que pagaste */
+  const rs=[];
+  aops.forEach(o=>{
+    if(!(o.p>0))return;
+    const ts=_keyTs(o.dt);
+    if(ts<tFirst-3*86400||ts>tLast+3*86400)return;
+    const px=priceOnDate(h.series,h.times,ts);
+    if(px>0)rs.push(toEUR(px,hcur)/o.p);
+  });
+  if(rs.length){
+    rs.sort((x,y)=>x-y);
+    const med=rs[rs.length>>1];
+    if(med<0.7||med>1.43)return interp;
+  }
+  const lastH=toEUR(h.series[h.series.length-1],hcur);
+  if(nowEUR>0&&lastH>0){const r=lastH/nowEUR;if(r<0.5||r>2)return interp;}
+  return ts=>{
+    if(ts<tFirst)return interp(ts);
+    return toEUR(priceOnDate(h.series,h.times,ts),hcur);
+  };
+}
+function _buildTL(f){
+  const empty={T:[],D:[],V:[],I:[],P:[],G:[],F:[],n:0};
+  const assets=DB.assets.filter(a=>f==='Todos'||a.type===f);
+  const ids=new Set(assets.map(a=>a.id));
+  const ops=DB.ops.filter(o=>ids.has(o.aid)&&o.dt&&(o.t==='C'||o.t==='V'))
+    .sort((x,y)=>x.dt.localeCompare(y.dt)||((x.id||0)-(y.id||0)));
+  if(!ops.length)return empty;
+  const todayK=_todayKey();
+  const opDays=new Set(ops.map(o=>o.dt.slice(0,10)));
+  const days=[];
+  const start=new Date(ops[0].dt.slice(0,10)+'T12:00:00');
+  const end=new Date();end.setHours(12,0,0,0);
+  for(const d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
+    const k=_dayKey(d),wd=d.getDay();
+    if((wd!==0&&wd!==6)||opDays.has(k)||k===todayK)days.push(k);
+  }
+  if(!days.length||days[days.length-1]!==todayK)days.push(todayK);
+  const st=assets.map(a=>{
+    const aops=ops.filter(o=>o.aid===a.id);
+    return aops.length?{a,ops:aops,k:0,u:0,px:_pricer(a,aops)}:null;
+  }).filter(Boolean);
+  const n=days.length;
+  const T=new Array(n),V=new Array(n),I=new Array(n),P=new Array(n),Gn=new Array(n),F=new Array(n),B=new Array(n);
+  let inv=0,proc=0;
+  for(let i=0;i<n;i++){
+    const k=days[i],ts=_keyTs(k);
+    const yEnd=(i===n-1)||days[i+1].slice(0,4)!==k.slice(0,4);
+    let flow=0,val=0,buy=0;
+    for(const s of st){
+      while(s.k<s.ops.length&&s.ops[s.k].dt.slice(0,10)<=k){
+        const o=s.ops[s.k++];
+        if(o.t==='C'){s.u+=o.q;const c=o.q*o.p+(o.f||0);inv+=c;flow+=c;buy+=c;}
+        else{const sold=Math.min(o.q,s.u);s.u-=sold;if(s.u<1e-9)s.u=0;const pr=o.q*o.p-(o.f||0);proc+=pr;flow-=pr;}
+      }
+      if(s.u>0){
+        let px=null;
+        if(yEnd&&k!==todayK&&DB.hist){
+          const mh=DB.hist[s.a.id],y=+k.slice(0,4);
+          if(mh&&mh[y]>0)px=mh[y];        /* precio a 31/12 introducido a mano */
+        }
+        if(px==null)px=s.px(ts);
+        val+=s.u*px;
+      }
+    }
+    T[i]=ts;V[i]=val;I[i]=inv;P[i]=proc;Gn[i]=val+proc-inv;F[i]=flow;B[i]=buy;
+  }
+  /* último punto = cifras exactas de las tarjetas */
+  let vN=0,iN=0,pN=0;
+  st.forEach(s=>{const m=assetMetrics(s.a);vN+=m.valOpen;iN+=m.inv;pN+=m.realized;});
+  V[n-1]=vN;I[n-1]=iN;P[n-1]=pN;Gn[n-1]=vN+pN-iN;
+  if(n>1){F[n-1]=(iN-I[n-2])-(pN-P[n-2]);B[n-1]=Math.max(0,iN-I[n-2]);}
+  /* primer punto: acabas de invertir → rentabilidad 0 */
+  if(n>1){V[0]=I[0]-P[0];Gn[0]=0;}
+  return {T,D:days,V,I,P,G:Gn,F,B,n};
+}
+/* Rentabilidad ponderada por tiempo (TWR), el estándar de las gestoras:
+   encadena la rentabilidad de cada día, de modo que comprar o vender NO
+   altera el porcentaje. Día d: r = ΔG / (valor del día anterior + compras). */
+function tlTWRSeries(tl,i0){
+  const out=new Array(tl.n).fill(0);
+  let acc=1;
+  for(let k=Math.max(i0+1,0);k<tl.n;k++){
+    const pv=k>0?tl.V[k-1]:0,den=pv+tl.B[k];
+    const dG=tl.G[k]-(k>0?tl.G[k-1]:0);
+    if(den>0.005){let r=dG/den;if(r<-0.95)r=-0.95;if(r>5)r=5;acc*=1+r;}
+    out[k]=acc-1;
+  }
+  return out;
+}
+function tlTWR(tl,i0,i1){
+  let acc=1;
+  for(let k=Math.max(i0+1,0);k<=i1;k++){
+    const pv=k>0?tl.V[k-1]:0,den=pv+tl.B[k];
+    const dG=tl.G[k]-(k>0?tl.G[k-1]:0);
+    if(den>0.005){let r=dG/den;if(r<-0.95)r=-0.95;if(r>5)r=5;acc*=1+r;}
+  }
+  return acc-1;
+}
+/* Rentabilidad entre dos puntos (Modified Dietz): descuenta las aportaciones
+   y retiradas ponderadas por el tiempo que estuvieron invertidas.
+   i0 = -1 → desde cero (antes de la primera operación). */
+function tlPerf(tl,i0,i1){
+  if(!tl.n||i1<0)return {gain:0,pct:null,base:0};
+  const v0=i0>=0?tl.V[i0]:0,g0=i0>=0?tl.G[i0]:0;
+  const t0=i0>=0?tl.T[i0]:tl.T[0]-86400,t1=tl.T[i1];
+  let base=v0;
+  const span=Math.max(1,t1-t0);
+  for(let k=Math.max(i0+1,0);k<=i1;k++)base+=tl.F[k]*Math.max(0,(t1-tl.T[k]))/span;
+  /* base no positiva (p. ej. ventas grandes): usar capital inicial + aportaciones */
+  if(base<=0){let inF=0;for(let k=Math.max(i0+1,0);k<=i1;k++)if(tl.F[k]>0)inF+=tl.F[k];base=v0+inF;}
+  const gain=tl.G[i1]-g0;
+  return {gain,pct:tlTWR(tl,i0,i1),base};
+}
+/* Índice del último punto con fecha <= key (o -1). */
+function tlIdxAtOrBefore(tl,key){
+  let lo=0,hi=tl.n-1,best=-1;
+  while(lo<=hi){const m=(lo+hi)>>1;if(tl.D[m]<=key){best=m;lo=m+1;}else hi=m-1;}
+  return best;
+}
+
+/* ── Rentabilidades anuales y año en curso (misma línea temporal) ── */
+function annualReturns(filterType){
+  const tl=getTimeline(filterType||'Todos');
+  if(!tl.n)return [];
+  const curY=new Date().getFullYear();
+  const years=[];
+  tl.D.forEach(d=>{const y=+d.slice(0,4);if(years[years.length-1]!==y)years.push(y);});
+  return years.map(y=>{
+    const i0=tlIdxAtOrBefore(tl,(y-1)+'-12-31');
+    const i1=tlIdxAtOrBefore(tl,y+'-12-31');
+    const pf=tlPerf(tl,i0,i1);
+    let flow=0;for(let k=Math.max(i0+1,0);k<=i1;k++)flow+=tl.F[k];
+    return {year:y,valIni:i0>=0?tl.V[i0]:0,valFin:tl.V[i1],flow,gain:pf.gain,
+      rent:pf.pct==null?0:pf.pct,partial:false,isCurrent:y>=curY};
+  });
+}
+function currentYearReturn(filterType){
+  const y=new Date().getFullYear();
+  const tl=getTimeline(filterType||'Todos');
+  if(!tl.n)return {valIni:0,valAct:0,gain:0,rent:0,year:y,partial:false};
+  const i0=tlIdxAtOrBefore(tl,(y-1)+'-12-31');
+  const pf=tlPerf(tl,i0,tl.n-1);
+  return {valIni:i0>=0?tl.V[i0]:0,valAct:tl.V[tl.n-1],gain:pf.gain,rent:pf.pct==null?0:pf.pct,year:y,partial:false};
+}
+function meanAnnualReturn(filterType){
+  const v=annualReturns(filterType).filter(r=>!r.isCurrent);
+  if(!v.length)return null;
+  return v.reduce((s,r)=>s+r.rent,0)/v.length;
+}
+/* Compatibilidad: serie mensual para gráficas antiguas (multi-activo, etc.) */
+async function buildPatrimonyTimeline(filterTypes){
+  const f=filterTypes&&filterTypes.length===1?filterTypes[0]:'Todos';
+  const tl=getTimeline(f);
+  const out=[];
+  for(let i=0;i<tl.n;i++){
+    const last=i===tl.n-1||tl.D[i+1].slice(0,7)!==tl.D[i].slice(0,7);
+    if(!last)continue;
+    const d=new Date(tl.T[i]*1000);
+    out.push({date:tl.D[i],label:_MES[d.getMonth()]+' '+String(d.getFullYear()).slice(2),
+      val:tl.V[i],pct:tl.I[i]>0?tl.G[i]/tl.I[i]:0,cost:tl.I[i]});
+  }
+  return out;
+}
+
+/* ════ 8 · SESIÓN (1D) AGREGADA ════
+   Suma minuto a minuto el valor de tus posiciones con la curva del día de
+   cada activo. Antes de que un mercado abra, ese activo cuenta a su
+   cierre anterior. Activos sin curva (fondos, precio manual) cuentan a
+   valor constante. */
+function intradaySeries(f){
+  const rows=[];let constVal=0;
+  DB.assets.forEach(a=>{
+    if(f!=='Todos'&&a.type!==f)return;
+    const m=assetMetrics(a);if(m.units<=1e-9)return;
+    const L=_livePrev(a);
+    if(L&&L.t&&L.t.length>1)rows.push({u:m.units,cur:L.cur,t:L.t,c:L.c,prev:L.prev,p:a.price});
+    else constVal+=m.valOpen;
+  });
+  if(!rows.length)return null;
+  const set=new Set();rows.forEach(r=>r.t.forEach(t=>set.add(t)));
+  const ts=[...set].sort((x,y)=>x-y);
+  const vals=new Array(ts.length).fill(constVal);
+  let base=constVal,nowVal=constVal;
+  rows.forEach(r=>{
+    base+=toEUR(r.u*r.prev,r.cur);nowVal+=toEUR(r.u*r.p,r.cur);
+    let j=0,last=r.prev;
+    for(let i=0;i<ts.length;i++){
+      while(j<r.t.length&&r.t[j]<=ts[i]){last=r.c[j];j++;}
+      vals[i]+=toEUR(r.u*last,r.cur);
+    }
+  });
+  vals[vals.length-1]=nowVal;
+  const today=_todayKey();
+  const isToday=rows.some(r=>_dayKey(new Date(r.t[r.t.length-1]*1000))===today);
+  return {ts,vals,base,nowVal,isToday};
+}
+/* Variación del día de una vista (Hoy / última sesión). */
+function dayChange(f){
+  const s=intradaySeries(f);
+  if(s&&s.base>0)return {abs:s.nowVal-s.base,pct:s.nowVal/s.base-1,today:s.isToday};
+  /* sin curva: con los cierres anteriores conocidos */
+  let v=0,pv=0,any=false;
+  DB.assets.forEach(a=>{
+    if(f!=='Todos'&&a.type!==f)return;
+    const m=assetMetrics(a);if(m.units<=1e-9)return;
+    const L=_livePrev(a);
+    if(L){any=true;v+=toEUR(m.units*a.price,L.cur);pv+=toEUR(m.units*L.prev,L.cur);}
+    else{v+=m.valOpen;pv+=m.valOpen;}
+  });
+  if(!any||!(pv>0))return null;
+  return {abs:v-pv,pct:v/pv-1,today:true};
+}
+
+/* ════ 9 · PANEL: vistas rápidas, gráfico con rangos y tarjetas ════ */
+let heroFilter='Todos';
+const TYPE_SHORT={'Criptomoneda':'Cripto','Renta Fija':'Renta fija'};
+function typeLabel(t){return t==='Todos'?'Patrimonio':(TYPE_SHORT[t]||t);}
+function setHeroFilter(t){
+  if(t===heroFilter)return;
+  heroFilter=t;
+  const h=G('hero');
+  if(h){h.classList.remove('swap');void h.offsetWidth;h.classList.add('swap');}
+  renderDash();
+}
+function renderViewChips(){
+  const box=G('vchips');if(!box)return;
+  const by={};let tot=0;
+  DB.assets.forEach(a=>{
+    const m=assetMetrics(a);if(m.units<=1e-9)return;
+    by[a.type]=(by[a.type]||0)+m.valOpen;tot+=m.valOpen;
+  });
+  const types=TYPES.filter(t=>by[t]>0);
+  if(heroFilter!=='Todos'&&!types.includes(heroFilter))heroFilter='Todos';
+  if(!types.length){box.innerHTML='';box.style.display='none';return;}
+  box.style.display='';
+  const items=[['Todos',null]].concat(types.map(t=>[t,tot>0?by[t]/tot:0]));
+  box.innerHTML=items.map(([k,w])=>`<button class="vchip${k===heroFilter?' on':''}" onclick="setHeroFilter('${k}')">`+
+    (k!=='Todos'?`<i style="background:${TC[k]||'#9aa8bd'}"></i>`:'')+
+    `<span>${typeLabel(k)}</span>`+(w!=null?`<small>${Math.round(w*100)}%</small>`:'')+`</button>`).join('');
+  const on=box.querySelector('.vchip.on');
+  if(on&&on.scrollIntoView){
+    const bx=box.getBoundingClientRect(),ox=on.getBoundingClientRect();
+    if(ox.left<bx.left||ox.right>bx.right)box.scrollLeft+=ox.left-bx.left-16;
+  }
+}
+
+/* ── Series para el gráfico ──
+   € : valor de lo que tienes en cada momento (las compras suben la línea).
+   % : rentabilidad acumulada desde el inicio del rango, sin el efecto de
+       aportaciones/retiradas (Modified Dietz). En «Máx» coincide con la
+       tarjeta RENT. TOTAL. */
+const RANGES=[['1D','1D'],['1S','1S'],['1M','1M'],['YTD','YTD'],['1A','1A'],['MAX','Máx']];
+function rangeWhen(r,isToday){
+  return {'1D':isToday===false?'última sesión':'hoy','1S':'1 semana','1M':'1 mes',
+    'YTD':'en '+new Date().getFullYear(),'1A':'1 año','MAX':'desde el inicio'}[r]||'';
+}
+function perfSeries(f,range,mode){
+  if(range==='1D'){
+    const s=intradaySeries(f);
+    if(!s)return {empty:'Sin datos de la sesión todavía.<br>Toca <b>actualizar</b> arriba para descargarlos.'};
+    const multiDay=_dayKey(new Date(s.ts[0]*1000))!==_dayKey(new Date(s.ts[s.ts.length-1]*1000));
+    const at=i=>({val:s.vals[i],gain:s.vals[i]-s.base,pct:s.base>0?s.vals[i]/s.base-1:0});
+    return {intraday:true,ts:s.ts,
+      ys:mode==='pct'?s.vals.map(v=>s.base>0?(v/s.base-1)*100:0):s.vals.slice(),
+      yBase:mode==='pct'?0:s.base,split:true,at,perf:at(s.vals.length-1),
+      label:i=>multiDay?fDate(s.ts[i],false)+' · '+fTime(s.ts[i]):fTime(s.ts[i]),
+      when:rangeWhen('1D',s.isToday)};
+  }
+  const tl=getTimeline(f);
+  if(!tl.n)return {empty:'Añade tu primera operación para ver la evolución.'};
+  const now=new Date();let i0=-1;
+  if(range!=='MAX'){
+    const d=new Date(now);
+    if(range==='1S')d.setDate(d.getDate()-7);
+    else if(range==='1M')d.setMonth(d.getMonth()-1);
+    else if(range==='1A')d.setFullYear(d.getFullYear()-1);
+    const key=range==='YTD'?(now.getFullYear()-1)+'-12-31':_dayKey(d);
+    i0=tlIdxAtOrBefore(tl,key);
+  }
+  let s0=Math.max(i0,0);const n=tl.n;
+  if(range==='MAX'){
+    /* si la cartera estuvo vacía un tiempo (p. ej. compras de prueba y luego
+       nada), el gráfico empieza en la etapa actual: sin meses planos a cero */
+    for(let k=n-2;k>=0;k--){if(tl.V[k]<=0.005){s0=k+1;break;}}
+  }
+  if(n-s0<2)return {empty:'Todavía no hay suficiente historia en este rango.'};
+  const g0=i0>=0?tl.G[i0]:0;
+  const twr=range==='MAX'?null:tlTWRSeries(tl,i0);
+  const pctArr=new Array(n).fill(0);
+  for(let k=s0;k<n;k++)pctArr[k]=range==='MAX'?(tl.I[k]>0?tl.G[k]/tl.I[k]:0):twr[k];
+  /* reducir puntos si hay muchos (se conserva siempre el último) */
+  let idx=[];for(let k=s0;k<n;k++)idx.push(k);
+  if(idx.length>420){const step=Math.ceil(idx.length/360);idx=idx.filter((k,j)=>j%step===0||k===n-1);}
+  const at=j=>{const k=idx[j];return {val:tl.V[k],gain:tl.G[k]-g0,pct:pctArr[k]};};
+  return {intraday:false,ts:idx.map(k=>tl.T[k]),
+    ys:idx.map(k=>mode==='pct'?pctArr[k]*100:tl.V[k]),
+    yBase:mode==='pct'?0:tl.V[idx[0]],split:mode==='pct',at,perf:at(idx.length-1),
+    label:j=>fDate(tl.T[idx[j]]),when:rangeWhen(range)};
+}
+
+/* Dibuja la cruz de inspección y el punto activo. */
+const _scrubPlugin={id:'scrub',afterDatasetsDraw(chart){
+  const i=chart.$scrub;if(i==null)return;
+  const pt=chart.getDatasetMeta(0).data[i];if(!pt)return;
+  const {ctx,chartArea}=chart;
+  ctx.save();
+  ctx.strokeStyle='rgba(244,248,255,.38)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(Math.round(pt.x)+.5,chartArea.top);ctx.lineTo(Math.round(pt.x)+.5,chartArea.bottom);ctx.stroke();
+  ctx.fillStyle=chart.data.datasets[0].borderColor;ctx.strokeStyle='#0c1828';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.arc(pt.x,pt.y,5,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.restore();
+}};
+
+function _tweenNum(el,to,fmt){
+  if(!el)return;
+  const from=+el.dataset.v;
+  el.dataset.v=to;
+  if(!isFinite(from)||Math.abs(from-to)<0.005||document.body.classList.contains('private')){el.textContent=fmt(to);return;}
+  const t0=performance.now(),dur=420;
+  cancelAnimationFrame(el._raf);
+  const step=t=>{
+    const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+    el.textContent=fmt(from+(to-from)*e);
+    if(k<1)el._raf=requestAnimationFrame(step);
+  };
+  el._raf=requestAnimationFrame(step);
+}
+
+/* Vista de rendimiento reutilizable (tarjeta del Panel y hoja ampliada). */
+const PV={};
+function makePerfView(p,opts){
+  opts=opts||{};
+  const v={p,opts,range:opts.range||'MAX',mode:opts.mode||'eur',d:null,scrub:null,_endT:null};
+  v.el=s=>G(p+'-'+s);
+  v.setRange=r=>{
+    v.range=r;
+    if(!opts.sheet){try{localStorage.setItem('cv6_range',r);}catch(e){}}
+    v.render();
+  };
+  v.setMode=m=>{
+    v.mode=m;
+    if(!opts.sheet){try{localStorage.setItem('cv6_mode',m);}catch(e){}}
+    v.render();
+  };
+  v.header=(pt)=>{
+    const f=opts.filter?opts.filter():heroFilter;
+    const T=portfolioTotalsByType(f);
+    const d=v.d;
+    const amt=v.el('amt'),dl=v.el('delta'),pc=v.el('pctv'),wh=v.el('when'),row=v.el('perf');
+    const val=pt?pt.val:T.valOpen;
+    if(pt)amt.textContent=fe(val),amt.dataset.v=val;else _tweenNum(amt,val,fe);
+    const pf=pt||(d&&!d.empty?d.perf:null);
+    if(!pf){dl.textContent='';pc.textContent='';wh.textContent='';row.className='pv-perf';return;}
+    const up=pf.gain>=0;
+    row.className='pv-perf '+(up?'up':'down');
+    dl.textContent=feS(pf.gain);
+    pc.textContent=pf.pct==null?'':'('+fpS(pf.pct)+')';
+    wh.textContent=pt?(v.d.label(v.scrub)):d.when;
+  };
+  v.render=(ro)=>{
+    ro=ro||{};
+    const f=opts.filter?opts.filter():heroFilter;
+    /* rangos y modo */
+    const rg=v.el('rng');
+    if(rg&&!rg.dataset.built){
+      rg.dataset.built='1';
+      rg.innerHTML=RANGES.map(([k,l])=>`<button data-r="${k}">${l}</button>`).join('')+
+        `<span class="pv-mode"><button data-m="eur">€</button><button data-m="pct">%</button></span>`;
+      rg.addEventListener('click',e=>{
+        const b=e.target.closest('button');if(!b)return;
+        if(b.dataset.r)v.setRange(b.dataset.r);else if(b.dataset.m)v.setMode(b.dataset.m);
+      });
+    }
+    if(rg)rg.querySelectorAll('button').forEach(b=>{
+      b.classList.toggle('on',b.dataset.r?b.dataset.r===v.range:b.dataset.m===v.mode);
+    });
+    let d;
+    try{d=perfSeries(f,v.range,v.mode);}catch(e){console.warn(e);d={empty:'No se pudo calcular la serie.'};}
+    v.d=d;
+    v.scrub=null;
+    v.header(null);
+    const cv=v.el('cv'),em=v.el('empty'),box=v.el('chart');
+    if(d.empty){
+      if(em){em.innerHTML=d.empty;em.style.display='flex';}
+      if(cv)cv.style.visibility='hidden';
+      return;
+    }
+    if(em)em.style.display='none';
+    if(cv)cv.style.visibility='';
+    if(!chartReady()||!cv)return;
+    const key='pv_'+p;
+    if(CH[key]&&CH[key].canvas!==cv){try{CH[key].destroy();}catch(e){}delete CH[key];}
+    const up=d.perf.gain>=0;
+    const col=up?'#34e89e':'#ff6b7a';
+    const grad=c=>{
+      const ch=c.chart,ca=ch.chartArea;if(!ca)return 'transparent';
+      const g=ch.ctx.createLinearGradient(0,ca.top,0,ca.bottom);
+      g.addColorStop(0,up?'rgba(52,232,158,.22)':'rgba(255,107,122,.20)');
+      g.addColorStop(1,up?'rgba(52,232,158,0)':'rgba(255,107,122,0)');
+      return g;
+    };
+    const fill=d.split?{target:{value:d.yBase},above:'rgba(52,232,158,.15)',below:'rgba(255,107,122,.15)'}:'start';
+    const labels=d.ys.map((_,i)=>i);
+    const ds0={data:d.ys,borderColor:col,borderWidth:2,pointRadius:0,pointHoverRadius:0,
+      tension:d.intraday?0.08:0.18,cubicInterpolationMode:'monotone',fill,backgroundColor:d.split?undefined:grad};
+    const ds1={data:d.ys.map(()=>d.yBase),borderColor:'rgba(174,191,212,.38)',borderWidth:1,borderDash:[3,4],pointRadius:0,fill:false};
+    const fmtY=val=>v.mode==='pct'?(val>=0?'+':'')+val.toFixed(Math.abs(val)<10?1:0)+'%':
+      (Math.abs(val)>=1000?'€'+fmtNum(val/1000,1)+'k':'€'+fmtNum(val,0));
+    const scales=opts.axes?{
+      x:{display:true,grid:{display:false},border:{display:false},
+        ticks:{color:'#6b7f9c',maxRotation:0,autoSkip:true,maxTicksLimit:4,font:{size:10},callback:(val,i)=>d.label(i)}},
+      y:{position:'right',display:true,grace:'6%',grid:{color:'rgba(36,55,82,.55)'},border:{display:false},
+        ticks:{color:'#6b7f9c',maxTicksLimit:5,font:{size:10},callback:fmtY}}
+    }:{x:{display:false},y:{display:false,grace:'8%'}};
+    if(CH[key]){
+      const ch=CH[key];
+      ch.data.labels=labels;
+      ch.data.datasets[0]=Object.assign(ch.data.datasets[0],ds0);
+      ch.data.datasets[1]=Object.assign(ch.data.datasets[1],ds1);
+      ch.options.scales=scales;
+      ch.$scrub=null;
+      ch.update(ro.soft?'none':undefined);
+    }else{
+      CH[key]=new Chart(cv,{type:'line',data:{labels,datasets:[ds0,ds1]},plugins:[_scrubPlugin],
+        options:{responsive:true,maintainAspectRatio:false,events:[],animation:{duration:450,easing:'easeOutCubic'},
+          layout:{padding:{top:6,bottom:opts.axes?0:2,left:0,right:opts.axes?2:0}},
+          plugins:{legend:{display:false},tooltip:{enabled:false}},scales}});
+    }
+    if(!cv._scrubBound){cv._scrubBound=true;_bindScrub(v,cv);}
+  };
+  return v;
+}
+function _bindScrub(v,cv){
+  cv.style.touchAction='pan-y';
+  let active=false;
+  const idxAt=e=>{
+    const ch=CH['pv_'+v.p];if(!ch)return null;
+    const pts=ch.getDatasetMeta(0).data;if(!pts.length)return null;
+    const x=e.clientX-cv.getBoundingClientRect().left;
+    let lo=0,hi=pts.length-1;
+    while(hi-lo>1){const m=(lo+hi)>>1;if(pts[m].x<x)lo=m;else hi=m;}
+    return Math.abs(pts[lo].x-x)<=Math.abs(pts[hi].x-x)?lo:hi;
+  };
+  const show=i=>{
+    if(i==null||!v.d||v.d.empty)return;
+    const ch=CH['pv_'+v.p];if(!ch)return;
+    v.scrub=i;ch.$scrub=i;ch.draw();
+    v.header(v.d.at(i));
+    const tip=v.el('tip'),pt=ch.getDatasetMeta(0).data[i];
+    if(tip&&pt){
+      tip.textContent=v.d.label(i);tip.style.opacity='1';
+      const w=tip.offsetWidth,W=cv.clientWidth;
+      tip.style.left=Math.max(0,Math.min(W-w,pt.x-w/2))+'px';
+    }
+  };
+  const hide=()=>{
+    const ch=CH['pv_'+v.p];
+    v.scrub=null;if(ch){ch.$scrub=null;ch.draw();}
+    const tip=v.el('tip');if(tip)tip.style.opacity='0';
+    v.header(null);
+  };
+  cv.addEventListener('pointerdown',e=>{active=true;clearTimeout(v._endT);show(idxAt(e));});
+  cv.addEventListener('pointermove',e=>{if(!active&&e.pointerType!=='mouse')return;clearTimeout(v._endT);show(idxAt(e));});
+  const end=()=>{if(!active)return;active=false;clearTimeout(v._endT);v._endT=setTimeout(hide,1500);};
+  cv.addEventListener('pointerup',end);
+  cv.addEventListener('pointercancel',end);
+  cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){active=false;hide();}});
+}
+
+/* Chip «Hoy» de la tarjeta principal */
+function renderDayChip(){
+  const el=G('h2-day');if(!el)return;
+  const dc=dayChange(heroFilter);
+  if(!dc){el.style.display='none';return;}
+  el.style.display='';
+  el.className='h2-day '+(dc.abs>=0?'up':'down');
+  el.innerHTML=`<span>${dc.today?'Hoy':'Últ. sesión'}</span><b>${fpS(dc.pct)}</b>`;
+}
+
+/* Tarjetas + Año en curso (respetan la vista seleccionada) */
+function refreshDashCardsOnly(){
+  const T=portfolioTotalsByType(heroFilter);
+  const cg=calcCAGR(heroFilter);
+  const cy=currentYearReturn(heroFilter);
+  setText('h2-name',typeLabel(heroFilter));
+  renderDayChip();
+  setText('s-inv',fe(T.inv));
+  setText('s-inv-act','Activas: '+fe(T.openCost||0));
+  const sg=G('s-gain');if(sg){sg.textContent=(T.gain>=0?'+':'−')+fe(Math.abs(T.gain));sg.className='sv hide-val sm '+(T.gain>=0?'g':'r');}
+  const st=G('s-tot');if(st){st.textContent=fpS(T.pct);st.className='sv '+(T.pct>=0?'g':'r');}
+  const sr=G('s-real');
+  if(sr){
+    sr.textContent=(T.realizedPL>=0?'+':'−')+fe(Math.abs(T.realizedPL));
+    sr.className='sv hide-val sm '+(T.realizedPL>0?'g':T.realizedPL<0?'r':'');
+  }
+  const srn=G('s-real-net');
+  if(srn){
+    const at=realizedAfterTax(T.realizedPL);
+    if(T.realizedPL>0.005){srn.textContent='Neto '+(at.net>=0?'+':'−')+fe(Math.abs(at.net))+' ('+at.rate+'%)';srn.style.display='';}
+    else{srn.textContent='';srn.style.display='none';}
+  }
+  const sBig=G('s-cagr-big');
+  if(sBig){sBig.textContent=fpS(cg);sBig.className='sv '+(cg>=0?'c':'r');}
+  const ma=meanAnnualReturn(heroFilter);
+  setText('s-mean-sub',ma==null?'Media —':'Media '+fpS(ma));
+  if(typeof refreshVolatilityCard==='function')refreshVolatilityCard();
+  setText('yr-label',cy.year);
+  setText('yb-ini',fe(cy.valIni));setText('yb-act',fe(cy.valAct));
+  const yr=G('yb-rent');if(yr){yr.textContent=fpS(cy.rent);yr.className='ybv lg '+(cy.rent>=0?'g':'r');}
+  const yg=G('yb-gain');if(yg){yg.textContent=feS(cy.gain);yg.className='yb-sub hide-val sm '+(cy.gain>=0?'g':'r');}
+}
+
+function renderAnnual(){
+  const an=annualReturns();
+  const box=G('ann-rows');if(!box)return;
+  if(an.length){
+    box.innerHTML=an.map(a=>`<div class="arow arow-tap" onclick="openYearDetail(${a.year})"><div class="ayr">${a.year}${a.isCurrent?'<span class="acur"> en curso</span>':''}</div><div class="afin hide-val sm">${fe(a.valFin)}</div><div class="agn hide-val sm ${pc(a.gain)}">${feS(a.gain)}</div><div class="apc ${pc(a.rent)}">${fpS(a.rent)}</div><div class="achev">›</div></div>`).join('');
+  }else box.innerHTML='<div class="empty"><div class="ei">○</div>Aún no hay años con operaciones.</div>';
+}
+
+function renderDash(){
+  renderViewChips();
+  refreshDashCardsOnly();
+  if(PV.hero)PV.hero.render();
+  const Tall=portfolioTotals();
+  setText('dn-t',fe(Tall.valOpen));
+  const dr=distribution();
+  const rows=G('dist-rows');
+  if(rows){
+    if(dr.length){
+      rows.innerHTML=dr.map(d=>`<div class="dr"><div class="ddot" style="background:${d.color}"></div><div class="dnm">${d.type}</div><div class="dpc">${fmtNum(d.pct*100,0)}\u202f%</div><div class="dvl hide-val sm">${fe(d.val)}</div><div class="drt ${pc(d.rent)}">${fpS(d.rent)}</div></div><div class="dbar"><i style="width:${(d.pct*100).toFixed(1)}%;background:${d.color}"></i></div>`).join('');
+    }else rows.innerHTML='<div class="empty"><div class="ei">○</div>Sin posiciones todavía.<br>Pulsa <b>＋</b> para registrar tu primera compra.</div>';
+  }
+  renderAnnual();
+  renderFreshness();
+  const dnw=document.querySelector('#v-dash .dnw:not(#dnw-acc)');
+  if(dnw)dnw.style.display=dr.length>1?'':'none';
+  mkDonut();mkDonutAcc();mkAnnBar();
+}
+/* Repintado tras llegar el histórico (no recrea donuts) */
+function renderDashLight(){
+  try{refreshDashCardsOnly();if(PV.hero)PV.hero.render({soft:true});renderAnnual();mkAnnBar();}catch(e){console.warn(e);}
+  if(PV.sheet&&G('xs-cv'))PV.sheet.render({soft:true});
+}
+
+/* Hoja ampliada del gráfico (botón ⤢ y resumen de Cartera) */
+function openChartSheet(range,filter){
+  const f=filter||heroFilter;
+  openSheet(`<div class="xs-head"><div><div class="xs-k">${typeLabel(f)}</div><div class="pv-amt hide-val" id="xs-amt">€0</div>
+      <div class="pv-perf" id="xs-perf"><span class="hide-val sm" id="xs-delta"></span> <span id="xs-pctv"></span> <span class="pv-when" id="xs-when"></span></div></div>
+      <button class="xs-x" onclick="closeSheet()" aria-label="Cerrar">✕</button></div>
+    <div class="pv-chart xs-chart" id="xs-chart"><div class="pv-tip" id="xs-tip"></div><canvas id="xs-cv"></canvas><div class="pv-empty" id="xs-empty"></div></div>
+    <div class="pv-rng" id="xs-rng"></div>
+    <div class="xs-note">Desliza el dedo sobre la línea para ver el valor de cada día. En <b>%</b> la rentabilidad no incluye el efecto de tus compras y ventas.</div>
+    <div class="xs-links">
+      <button onclick="openSessionChart()">Sesión con pre y post-mercado →</button>
+      <button onclick="openMultiAssetChart()">Comparar por activo →</button>
+    </div>`);
+  PV.sheet=makePerfView('xs',{axes:true,sheet:true,range:range||(PV.hero?PV.hero.range:'MAX'),mode:PV.hero?PV.hero.mode:'eur',filter:()=>f});
+  setTimeout(()=>PV.sheet.render(),40);
+}
+function openEvolutionChart(){openChartSheet();}
+
+/* ════ 10 · CARTERA ════ */
+const MESES_L=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function fmtQty(q){
+  if(q==null||!isFinite(q))return '0';
+  const a=Math.abs(q);
+  return q.toLocaleString('es-ES',{maximumFractionDigits:a>=100?2:a>=1?4:6});
+}
+const _CHART_SVG='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>';
+function renderCarteraSummary(){
+  const cs=G('cart-sum');if(!cs)return;
+  const T=portfolioTotals();
+  const dc=dayChange('Todos');
+  cs.innerHTML=`<div class="csum2">
+    <div class="cs-c"><div class="csum-lbl">Valor</div><div class="csum-val hide-val sm">${fe(T.valOpen)}</div></div>
+    <div class="cs-c"><div class="csum-lbl">${dc&&!dc.today?'Últ. sesión':'Hoy'}</div><div class="csum-val ${dc?(dc.abs>=0?'g':'r'):''}">${dc?fpS(dc.pct):'—'}</div><div class="csum-sub hide-val sm">${dc?feS(dc.abs):''}</div></div>
+    <div class="cs-c"><div class="csum-lbl">Rent. total</div><div class="csum-val ${T.pct>=0?'g':'r'}">${fpS(T.pct)}</div><div class="csum-sub hide-val sm">${feS(T.gain)}</div></div>
+    <button class="csum-sess" onclick="openChartSheet('1D','Todos')" aria-label="Gráfico de la cartera">${_CHART_SVG}</button>
+  </div>`;
+}
+function renderCartera(){
+  renderCarteraSummary();
+  const types=['Todos',...new Set(DB.assets.filter(a=>DB.ops.some(o=>o.aid===a.id)).map(a=>a.type))];
+  if(!types.includes(carteraFilter))carteraFilter='Todos';
+  const cur=G('fb-sel-cur');if(cur)cur.textContent=carteraFilter;
+  const menu=G('fb-sel-menu');
+  if(menu)menu.innerHTML=types.map(t=>`<button class="fb-sel-opt${t===carteraFilter?' on':''}" onclick="event.stopPropagation();setCF('${t}')">${t}</button>`).join('');
+  renderPositions();renderOpsList();
+}
+function renderOpsList(){
+  const list=G('ops-list');if(!list)return;
+  const ops=[...DB.ops].sort((a,b)=>b.dt.localeCompare(a.dt)||((b.id||0)-(a.id||0)));
+  if(!ops.length){
+    list.innerHTML='<div class="empty"><div class="ei">○</div>Sin operaciones registradas.<br>Pulsa <b>＋</b> para añadir la primera.</div>';
+    opsSelectMode=false;updateOpsBar();return;
+  }
+  let html='',lastM='';
+  ops.forEach(op=>{
+    const mk=op.dt.slice(0,7);
+    if(mk!==lastM){
+      lastM=mk;const d=new Date(op.dt.slice(0,10)+'T12:00:00');
+      html+=`<div class="op-month">${MESES_L[d.getMonth()]} ${d.getFullYear()}</div>`;
+    }
+    const a=DB.assets.find(x=>x.id===op.aid);
+    const isD=op.t==='D',isV=op.t==='V';
+    const tot=isD?op.q*op.p:isV?op.q*op.p-(op.f||0):op.q*op.p+(op.f||0);
+    const sel=opsSelected.has(op.id);
+    const lbl=isD?'Dividendo':isV?'Venta':'Compra';
+    const click=opsSelectMode?`toggleOpSelect(${op.id})`:`openQuickOp(null,null,${op.id})`;
+    html+=`<div class="opcard${opsSelectMode?' selmode':''}${sel?' selected':''}" onclick="${click}">
+      ${opsSelectMode?`<div class="op-check${sel?' on':''}">${sel?'✓':''}</div>`:''}
+      ${a?assetLogoHtml(a):'<div class="acard-logo acard-logo-i">?</div>'}
+      <div class="opi"><div class="opnm">${_esc(a?a.name:op.aid)}</div>
+        <div class="opdt"><span class="optag t${op.t}">${lbl}</span>${fDate(_keyTs(op.dt),false)}${isD?'':' · '+fmtQty(op.q)+' × '+fe(op.p)}</div></div>
+      <div class="opr"><div class="opam hide-val sm ${isV||isD?'g':''}">${isV||isD?'+':'−'}${fe(tot)}</div>${opsSelectMode?'':'<div class="opchev">›</div>'}</div>
+    </div>`;
+  });
+  list.innerHTML=html;
+  updateOpsBar();
+}
+
+/* ════ 11 · ALTA RÁPIDA DE OPERACIONES ════
+   Un toque para ampliar una posición, búsqueda de cualquier activo
+   (también por ISIN), precio actual ya rellenado, cálculo automático
+   entre importe y unidades, fecha Hoy/Ayer, comisión recordada y un
+   resumen de cómo queda tu posición antes de guardar. */
+const QO={};
+function _lastFee(){const v=parseFloat(localStorage.getItem('cv6_lastFee'));return isFinite(v)&&v>=0?v:1;}
+function fmtIn(n,dec){
+  if(n==null||!isFinite(n))return '';
+  dec=dec==null?2:dec;
+  let s=(+n).toFixed(dec);
+  if(dec>2)s=s.replace(/0+$/,'').replace(/\.$/,'');
+  return s.replace('.',',');
+}
+function qoAsset(){return QO.na||(QO.aid?DB.assets.find(a=>a.id===QO.aid):null)||null;}
+function qoPriceEUR(a){return a&&a.price>0?toEUR(a.price,assetCurrency(a)):null;}
+function _pxIn(p){return fmtIn(p,p<10?4:2);}
+function _posWithout(aid,exId){
+  const keep=DB.ops;
+  DB.ops=keep.filter(o=>o.id!==exId);
+  try{return position(aid);}finally{DB.ops=keep;}
+}
+function _nextOpId(){return Math.max(Date.now(),DB.ops.reduce((m,o)=>Math.max(m,+o.id||0),0)+1);}
+function yType(qt){
+  return {EQUITY:'Acciones',ETF:'ETF',MUTUALFUND:'Fondos',CRYPTOCURRENCY:'Criptomoneda',
+    FUTURE:'Metales',INDEX:'Otro',CURRENCY:'Liquidez'}[qt]||'Acciones';
+}
+function openAddOp(aid){openQuickOp(aid||null,'C');}
+function openQuickOp(aid,t,editId){
+  for(const k in QO)delete QO[k];
+  Object.assign(QO,{t:t||'C',aid:aid||null,na:null,mode:'amt',amt:'',units:'',price:'',priceTouched:false,
+    fee:_lastFee(),date:_todayKey(),editId:editId||null,q:'',remote:[],remoteFor:'',remoteBusy:false,loadingPx:false,delArm:false});
+  if(editId){
+    const o=DB.ops.find(x=>x.id===editId);
+    if(!o){showToast('Operación no encontrada');return;}
+    QO.t=o.t;QO.aid=o.aid;QO.date=o.dt.slice(0,10);QO.fee=o.f||0;QO.priceTouched=true;
+    if(o.t==='D')QO.amt=fmtIn(o.q*o.p,2);
+    else{QO.mode='units';QO.units=fmtIn(o.q,6);QO.price=fmtIn(o.p,4);}
+  }else{
+    if(QO.t==='V')QO.mode='units';
+    const a=qoAsset();const px=qoPriceEUR(a);if(px)QO.price=_pxIn(px);
+  }
+  openSheet(`<div class="qo" id="qo">
+    <div class="qo-head"><div class="qo-title">${editId?'Editar operación':'Nueva operación'}</div><button class="xs-x" onclick="closeSheet()" aria-label="Cerrar">✕</button></div>
+    <div class="qo-seg" id="qo-seg"><button data-t="C">Comprar</button><button data-t="V">Vender</button><button data-t="D">Dividendo</button></div>
+    <div id="qo-asset"></div>
+    <div id="qo-form"></div>
+    <div id="qo-sum"></div>
+    <button class="qo-save" id="qo-save" onclick="qoSave()">Guardar</button>
+    ${editId?'<button class="qo-del" id="qo-del" onclick="qoDelete()">Eliminar esta operación</button>':''}
+  </div>`);
+  G('qo-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)qoSetType(b.dataset.t);});
+  qoRenderAll();
+  const a=qoAsset();
+  if(a&&a.ticker&&!editId&&(!a.pxTs||Date.now()-a.pxTs>30*60000))qoRefreshPrice(a);
+}
+function qoSetType(t){
+  if(QO.editId&&QO.t!==t&&(t==='D'||QO.t==='D')){showToast('Para cambiar a dividendo, elimina y crea otra');return;}
+  QO.t=t;
+  if(t==='V'){
+    QO.mode='units';
+    const a=qoAsset();
+    if(a&&!QO.na&&assetMetrics(a).units<=1e-9&&!QO.editId){QO.aid=null;}
+  }
+  qoRenderAll();
+}
+function qoRenderAll(){
+  const seg=G('qo-seg');
+  if(seg)seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===QO.t));
+  if(seg)seg.className='qo-seg t'+QO.t;
+  qoRenderAsset();qoRenderForm();qoUpdate();
+}
+function qoRenderAsset(){
+  const box=G('qo-asset');if(!box)return;
+  const a=qoAsset();
+  if(!a){
+    if(!G('qo-q')){
+      box.innerHTML=`<div class="qo-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="qo-q" type="search" placeholder="${QO.t==='V'?'Buscar en tu cartera':'Empresa, ETF, cripto, ticker o ISIN'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
+        <div id="qo-res"></div>`;
+      const inp=G('qo-q');inp.value=QO.q;
+      inp.addEventListener('input',e=>qoSearch(e.target.value));
+    }
+    qoRenderResults();
+    return;
+  }
+  const m=QO.na?null:assetMetrics(a);
+  const px=qoPriceEUR(a),cur=assetCurrency(a);
+  const nat=cur!=='EUR'&&a.price>0?fcur(a.price,cur):'';
+  const info=[a.ticker,typeLabel(a.type),m&&m.units>1e-9?'tienes '+fmtQty(m.units):(QO.na?'nuevo en tu cartera':'')].filter(Boolean).join(' · ');
+  box.innerHTML=`<div class="qo-acard">${assetLogoHtml(a)}
+      <div class="qo-an"><b>${_esc(a.name)}</b><small>${_esc(info)}</small></div>
+      <div class="qo-apx">${QO.loadingPx?'<span class="qo-spin"></span>':px?`<b>${fe(px)}</b><small>${nat?'≈ '+nat:'precio actual'}</small>`:'<small>sin precio</small>'}</div>
+      ${QO.editId?'':'<button class="qo-chg" onclick="qoClearAsset()">Cambiar</button>'}
+    </div>
+    ${QO.na?`<div class="qo-types">${['Acciones','ETF','Criptomoneda','Fondos','Metales','Renta Fija','Otro'].map(t=>`<button class="${a.type===t?'on':''}" onclick="qoSetNewType('${t}')">${typeLabel(t)}</button>`).join('')}</div>`:''}`;
+}
+function _qoHeld(){
+  return DB.assets.map(a=>({a,m:assetMetrics(a)})).filter(x=>x.m.units>1e-9)
+    .sort((x,y)=>y.m.valOpen-x.m.valOpen).map(x=>x.a);
+}
+function _qoLocal(q){
+  const n=normTxt(q).trim();if(!n)return [];
+  const out=[],seen=new Set();
+  const score=(name,tk,alias)=>{
+    const nn=normTxt(name),nt=normTxt(tk||''),na=normTxt(alias||'');
+    if(nt===n)return 100;if(nn===n)return 95;if(nn.startsWith(n))return 80;if(nt.startsWith(n))return 75;
+    if(nn.split(/\s+/).some(w=>w.startsWith(n)))return 65;if(nn.includes(n))return 55;if(na.includes(n))return 45;
+    return 0;
+  };
+  DB.assets.forEach(a=>{
+    if(!DB.ops.some(o=>o.aid===a.id))return;
+    if(QO.t==='V'&&assetMetrics(a).units<=1e-9)return;
+    const s=Math.max(score(a.name,a.ticker,''),a.isin&&normTxt(a.isin)===n?90:0);
+    if(s>0){out.push({kind:'a',key:a.id,name:a.name,sub:[a.ticker,typeLabel(a.type),'en tu cartera'].filter(Boolean).join(' · '),s:s+10,asset:a});seen.add((a.ticker||a.name).toUpperCase());}
+  });
+  if(QO.t!=='V'){
+    PRESET_ASSETS.forEach(p=>{
+      if(seen.has((p.ticker||p.name).toUpperCase()))return;
+      const s=score(p.name,p.ticker,'');
+      if(s>0){out.push({kind:'p',key:p.id,name:p.name,sub:[p.ticker,typeLabel(p.type)].filter(Boolean).join(' · '),s,asset:p});seen.add((p.ticker||p.name).toUpperCase());}
+    });
+    COMPANY_DIR.forEach(c=>{
+      if(seen.has(c.t.toUpperCase()))return;
+      const s=score(c.n,c.t,c.a);
+      if(s>0){out.push({kind:'c',key:c.t,name:c.n,sub:c.t+' · '+c.s+' · '+c.x,s,asset:{name:c.n,ticker:c.t,type:c.s==='Cripto'?'Criptomoneda':'Acciones'}});seen.add(c.t.toUpperCase());}
+    });
+  }
+  return out.sort((x,y)=>y.s-x.s).slice(0,8);
+}
+function _qoRow(it){
+  return `<button class="qo-r" onclick="qoPick('${it.kind}','${String(it.key).replace(/'/g,"\\'")}')">${assetLogoHtml(it.asset)}
+    <span class="qo-rt"><b>${_esc(it.name)}</b><small>${_esc(it.sub)}</small></span></button>`;
+}
+function qoRenderResults(){
+  const res=G('qo-res');if(!res)return;
+  const q=(QO.q||'').trim();
+  if(!q){
+    const held=_qoHeld();
+    if(held.length){
+      res.innerHTML=`<div class="qo-lbl">${QO.t==='V'?'¿Qué vendes?':'Ampliar una posición'}</div>
+        <div class="qo-grid">${held.map(a=>`<button class="qo-hold" onclick="qoPick('a','${a.id}')">${assetLogoHtml(a)}<span>${_esc(a.name)}</span></button>`).join('')}</div>
+        ${QO.t==='V'?'':'<div class="qo-hint">…o busca arriba cualquier acción, ETF o cripto. También puedes pegar el ISIN que ves en tu bróker.</div>'}`;
+    }else res.innerHTML='<div class="qo-hint">Escribe el nombre (Apple), el ticker (AAPL) o el ISIN (US0378331005).</div>';
+    return;
+  }
+  const items=_qoLocal(q);
+  let html=items.map(_qoRow).join('');
+  if(QO.t!=='V'){
+    const have=new Set(items.map(i=>String(i.asset.ticker||'').toUpperCase()));
+    if(QO.remoteFor===q&&QO.remote.length){
+      const rem=QO.remote.filter(r=>!have.has(String(r.symbol).toUpperCase())).slice(0,6);
+      if(rem.length)html+='<div class="qo-lbl">En el mercado</div>'+rem.map(r=>_qoRow({kind:'y',key:r.symbol,name:r.longname||r.shortname||r.symbol,
+        sub:[r.symbol,r.exchDisp,r.typeDisp].filter(Boolean).join(' · '),asset:{name:r.longname||r.shortname||r.symbol,ticker:r.symbol,type:yType(r.quoteType)}})).join('');
+    }else if(QO.remoteBusy)html+='<div class="qo-lbl">Buscando en el mercado <span class="qo-spin"></span></div>';
+    if(/^[A-Za-z0-9.\-=^]{1,12}$/.test(q)&&!items.some(i=>i.s>=75)&&!have.has(q.toUpperCase())&&!(QO.remote||[]).some(r=>String(r.symbol).toUpperCase()===q.toUpperCase()))
+      html+=_qoRow({kind:'t',key:q.toUpperCase(),name:'Usar «'+q.toUpperCase()+'» como ticker',sub:'Ticker de Yahoo Finance',asset:{name:'#',type:'Otro'}});
+  }
+  res.innerHTML=html||'<div class="qo-hint">Sin resultados en tu cartera.</div>';
+}
+function qoSearch(v){
+  QO.q=v;qoRenderResults();
+  clearTimeout(QO._t);
+  const q=v.trim();
+  if(QO.t==='V'||q.length<2)return;
+  QO._t=setTimeout(async()=>{
+    QO.remoteBusy=true;qoRenderResults();
+    const r=await yahooSearch(q);
+    QO.remoteBusy=false;
+    if((QO.q||'').trim()!==q)return;
+    QO.remote=r;QO.remoteFor=q;qoRenderResults();
+  },380);
+}
+function qoPick(kind,key){
+  if(kind==='a'){QO.aid=key;QO.na=null;}
+  else{
+    let base=null,tk=null,name=null,type='Acciones';
+    if(kind==='p'){const p=PRESET_ASSETS.find(x=>x.id===key);if(p){base=JSON.parse(JSON.stringify(p));tk=p.ticker;}}
+    else if(kind==='c'){const c=COMPANY_DIR.find(x=>x.t===key);if(c){tk=c.t;name=c.n;type=c.s==='Cripto'?'Criptomoneda':'Acciones';}}
+    else if(kind==='y'){const y=(QO.remote||[]).find(x=>x.symbol===key);if(y){tk=y.symbol;name=y.longname||y.shortname||y.symbol;type=yType(y.quoteType);}}
+    else if(kind==='t'){tk=key;name=key;type=/-USD$/.test(key)?'Criptomoneda':'Acciones';}
+    const tkU=String(tk||'').toUpperCase();
+    const ex=tkU&&DB.assets.find(x=>String(x.ticker||'').toUpperCase()===tkU);
+    if(ex){QO.aid=ex.id;QO.na=null;}
+    else{QO.na=base||{id:'c_'+Date.now(),name,type,ticker:tk,cg:null,price:0};QO.aid=null;}
+  }
+  QO.priceTouched=false;QO.price='';
+  const a=qoAsset();
+  if(QO.t==='V'&&a&&!QO.na&&assetMetrics(a).units<=1e-9){showToast('No tienes unidades de '+a.name);QO.aid=null;qoRenderAll();return;}
+  const px=qoPriceEUR(a);if(px)QO.price=_pxIn(px);
+  if(QO.t==='V')QO.mode='units';
+  qoRenderAll();
+  if(a&&a.ticker&&(QO.na||!a.pxTs||Date.now()-a.pxTs>30*60000))qoRefreshPrice(a);
+}
+function qoRefreshPrice(a){
+  QO.loadingPx=true;qoRenderAsset();
+  fetchLive(a).then(d=>{
+    if(qoAsset()!==a)return;
+    QO.loadingPx=false;
+    if(d){
+      if(QO.na){a.price=d.p;a.currency=d.cur;}
+      else{applyLive(a,d);saveDB();persistLive();}
+      if(!QO.priceTouched){
+        const p=qoPriceEUR(a);QO.price=p?_pxIn(p):'';
+        const pi=G('qo-price');if(pi)pi.value=QO.price;
+      }
+    }else if(QO.na&&!(a.price>0)){showToast('No encuentro precio para '+(a.ticker||a.name)+'. Escríbelo a mano.');}
+    qoRenderAsset();qoUpdate();
+  }).catch(()=>{QO.loadingPx=false;qoRenderAsset();});
+}
+function qoClearAsset(){QO.aid=null;QO.na=null;QO.q='';QO.price='';QO.priceTouched=false;qoRenderAll();}
+function qoSetNewType(t){if(QO.na){QO.na.type=t;qoRenderAsset();}}
+function _qoDateHtml(){
+  const t=new Date(),y=new Date();y.setDate(y.getDate()-1);
+  const tk=_dayKey(t),yk=_dayKey(y);
+  return `<div class="qo-field"><span>Fecha</span><div class="qo-dates">
+    <button data-d="${tk}" class="${QO.date===tk?'on':''}">Hoy</button>
+    <button data-d="${yk}" class="${QO.date===yk?'on':''}">Ayer</button>
+    <input type="date" id="qo-date" value="${QO.date}" max="${tk}" class="${QO.date!==tk&&QO.date!==yk?'on':''}"></div></div>`;
+}
+function qoRenderForm(){
+  const box=G('qo-form');if(!box)return;
+  const a=qoAsset();
+  if(!a){box.innerHTML='';return;}
+  if(QO.t==='D'){
+    box.innerHTML=`<div class="qo-big"><span class="qo-eur">€</span><input id="qo-main" inputmode="decimal" placeholder="0,00" value="${QO.amt}" autocomplete="off"></div>
+      <div class="qo-derived">Importe neto recibido</div>${_qoDateHtml()}`;
+  }else{
+    const isAmt=QO.mode==='amt';
+    const unitW=a.type==='Criptomoneda'?'unidad':a.type==='Fondos'?'participación':'acción';
+    box.innerHTML=`<div class="qo-modes"><button data-m="amt" class="${isAmt?'on':''}">Importe €</button><button data-m="units" class="${!isAmt?'on':''}">Unidades</button></div>
+      <div class="qo-big">${isAmt?'<span class="qo-eur">€</span>':''}<input id="qo-main" inputmode="decimal" placeholder="0" value="${isAmt?QO.amt:QO.units}" autocomplete="off">${isAmt?'':'<span class="qo-unit">uds.</span>'}</div>
+      <div class="qo-derived" id="qo-derived"></div>
+      ${QO.t==='V'?'<div class="qo-pcts"><button data-p="0.25">25%</button><button data-p="0.5">50%</button><button data-p="0.75">75%</button><button data-p="1">Todo</button></div>':''}
+      <div class="qo-row2">
+        <label class="qo-field"><span>Precio por ${unitW} (€)</span><input id="qo-price" inputmode="decimal" value="${QO.price}" placeholder="0,00" autocomplete="off"><small id="qo-pxhint"></small></label>
+        <div class="qo-field"><span>Comisión (€)</span><div class="qo-fees"><button data-f="0">0</button><button data-f="1">1</button><input id="qo-fee" inputmode="decimal" value="${fmtIn(QO.fee,2)}" autocomplete="off"></div></div>
+      </div>${_qoDateHtml()}`;
+  }
+  /* eventos (delegados) */
+  const main=G('qo-main');
+  if(main)main.addEventListener('input',e=>{
+    if(QO.t==='D')QO.amt=e.target.value;else if(QO.mode==='amt')QO.amt=e.target.value;else QO.units=e.target.value;
+    qoUpdate();
+  });
+  const pr=G('qo-price');if(pr)pr.addEventListener('input',e=>{QO.price=e.target.value;QO.priceTouched=true;qoUpdate();});
+  const fe_=G('qo-fee');if(fe_)fe_.addEventListener('input',e=>{const v=parseNum(e.target.value);QO.fee=isFinite(v)&&v>=0?v:0;qoMarkFees();qoUpdate();});
+  const dt=G('qo-date');if(dt)dt.addEventListener('change',e=>{if(e.target.value){QO.date=e.target.value;qoMarkDates();qoUpdate();}});
+  box.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.m)qoSetMode(b.dataset.m);
+    else if(b.dataset.p)qoSetPct(+b.dataset.p);
+    else if(b.dataset.f!=null){QO.fee=+b.dataset.f;const fi=G('qo-fee');if(fi)fi.value=fmtIn(QO.fee,2);qoMarkFees();qoUpdate();}
+    else if(b.dataset.d){QO.date=b.dataset.d;const di=G('qo-date');if(di)di.value=QO.date;qoMarkDates();qoUpdate();}
+  };
+  qoMarkFees();
+}
+function qoMarkFees(){document.querySelectorAll('.qo-fees button').forEach(b=>b.classList.toggle('on',+b.dataset.f===QO.fee));}
+function qoMarkDates(){
+  let any=false;
+  document.querySelectorAll('.qo-dates button').forEach(b=>{const on=b.dataset.d===QO.date;b.classList.toggle('on',on);if(on)any=true;});
+  const di=G('qo-date');if(di)di.classList.toggle('on',!any);
+}
+function qoSetMode(m){
+  if(m===QO.mode)return;
+  const px=parseNum(QO.price);
+  if(m==='units'){const amt=parseNum(QO.amt);if(amt>0&&px>0)QO.units=fmtIn(amt/px,6);}
+  else{const u=parseNum(QO.units);if(u>0&&px>0)QO.amt=fmtIn(u*px,2);}
+  QO.mode=m;qoRenderForm();qoUpdate();
+}
+function qoSetPct(p){
+  const a=qoAsset();if(!a)return;
+  const held=QO.editId?_posWithout(a.id,QO.editId).units:assetMetrics(a).units;
+  QO.mode='units';
+  QO.units=p>=1?String(held).replace('.',','):fmtIn(held*p,6);
+  qoRenderForm();qoUpdate();
+}
+function qoCalc(){
+  const a=qoAsset();
+  if(!a)return {valid:false,err:'Elige un activo'};
+  if(QO.t==='D'){
+    const amt=parseNum(QO.amt);
+    return {valid:amt>0,amt,err:amt>0?'':'Introduce el importe'};
+  }
+  const px=parseNum(QO.price),fee=QO.fee||0;
+  let u;
+  if(QO.mode==='amt'){const amt=parseNum(QO.amt);u=px>0&&amt>0?amt/px:NaN;}
+  else u=parseNum(QO.units);
+  const before=QO.na?{units:0,costBasis:0}:QO.editId?_posWithout(a.id,QO.editId):position(a.id);
+  const r={u,px,fee,gross:u*px,before,valid:false,err:''};
+  if(!(px>0))r.err='Falta el precio';
+  else if(!(u>0))r.err=QO.mode==='amt'?'Introduce el importe':'Introduce las unidades';
+  else if(QO.t==='V'&&u>before.units*(1+1e-6)+1e-9)r.err='Solo tienes '+fmtQty(before.units);
+  else r.valid=true;
+  r.total=QO.t==='C'?r.gross+fee:r.gross-fee;
+  return r;
+}
+function qoUpdate(){
+  const a=qoAsset(),c=qoCalc();
+  const der=G('qo-derived');
+  if(der&&QO.t!=='D'){
+    const unitW=a&&a.type==='Criptomoneda'?'unidades':'acciones';
+    if(QO.mode==='amt')der.textContent=c.u>0?'≈ '+fmtQty(c.u)+' '+unitW:'Escribe cuánto dinero '+(QO.t==='C'?'inviertes':'recibes');
+    else der.textContent=c.u>0&&c.px>0?'≈ '+fe(c.gross):'Escribe cuántas unidades';
+  }
+  const hint=G('qo-pxhint');
+  if(hint&&a){
+    const now=qoPriceEUR(a),px=parseNum(QO.price);
+    if(now&&px>0&&Math.abs(px/now-1)>0.005)hint.innerHTML='Actual '+fe(now)+' · <a onclick="qoUseNow()">usar</a>';
+    else hint.textContent=now?(assetCurrency(a)!=='EUR'?'≈ '+fcur(a.price,assetCurrency(a)):'Precio actual'):'';
+  }
+  const sum=G('qo-sum'),btn=G('qo-save');
+  if(!sum||!btn)return;
+  if(!a){sum.innerHTML='';btn.disabled=true;btn.textContent='Elige un activo';btn.className='qo-save';return;}
+  let html='';
+  if(QO.t==='D'){
+    if(c.valid)html=`<div class="qo-s1">Dividendo de <b>${fe(c.amt)}</b> el ${fDate(_keyTs(QO.date))}</div>`;
+  }else if(c.valid){
+    const b=c.before;
+    if(QO.t==='C'){
+      const u1=b.units+c.u,cb1=b.costBasis+c.gross+c.fee;
+      html=`<div class="qo-s1">${fe(c.gross)} + ${fe(c.fee)} comisión = <b>${fe(c.total)}</b></div>`;
+      if(b.units>1e-9)html+=`<div class="qo-s2">Posición ${fmtQty(b.units)} → <b>${fmtQty(u1)}</b> · precio medio ${fe(b.costBasis/b.units)} → <b>${fe(cb1/u1)}</b></div>`;
+      else html+=`<div class="qo-s2">Nueva posición: <b>${fmtQty(u1)}</b> a ${fe(cb1/u1)} de precio medio</div>`;
+    }else{
+      const avg=b.units>0?b.costBasis/b.units:0,cost=c.u*avg,res=c.total-cost;
+      const at=realizedAfterTax(res);
+      html=`<div class="qo-s1">${fe(c.gross)} − ${fe(c.fee)} comisión = <b>${fe(c.total)}</b></div>
+        <div class="qo-s2">Resultado <b class="${res>=0?'g':'r'}">${feS(res)}${cost>0?' ('+fpS(res/cost)+')':''}</b>${res>0?' · neto ≈ '+feS(at.net)+' tras '+at.rate+'%':''}</div>
+        <div class="qo-s2">${b.units-c.u<=1e-6?'Cierras la posición':'Te quedarán <b>'+fmtQty(b.units-c.u)+'</b>'}</div>`;
+    }
+  }
+  sum.innerHTML=html;
+  btn.disabled=!c.valid;
+  btn.className='qo-save t'+QO.t;
+  btn.textContent=!c.valid?c.err:(QO.editId?'Guardar cambios':QO.t==='C'?'Guardar compra · '+fe(c.total):QO.t==='V'?'Guardar venta · '+fe(c.total):'Guardar dividendo');
+}
+function qoUseNow(){const a=qoAsset();const p=qoPriceEUR(a);if(!p)return;QO.price=_pxIn(p);QO.priceTouched=false;const pi=G('qo-price');if(pi)pi.value=QO.price;qoUpdate();}
+function qoSave(){
+  const c=qoCalc();
+  if(!c.valid){showToast(c.err||'Revisa los datos');return;}
+  let a=qoAsset(),created=null;
+  if(QO.na){
+    const tkU=String(QO.na.ticker||'').toUpperCase();
+    const ex=tkU&&DB.assets.find(x=>String(x.ticker||'').toUpperCase()===tkU);
+    if(ex)a=ex;else{DB.assets.push(QO.na);created=QO.na;a=QO.na;}
+  }
+  const op={id:QO.editId||_nextOpId(),aid:a.id,t:QO.t,dt:QO.date,
+    q:QO.t==='D'?1:+c.u.toFixed(8),p:QO.t==='D'?+c.amt.toFixed(2):+c.px.toFixed(6),f:QO.t==='D'?0:+(c.fee||0)};
+  let undo,msg;
+  if(QO.editId){
+    const i=DB.ops.findIndex(o=>o.id===QO.editId);const prev=DB.ops[i];
+    DB.ops[i]=op;msg='Operación actualizada';
+    undo=()=>{const j=DB.ops.findIndex(o=>o.id===op.id);if(j>=0)DB.ops[j]=prev;};
+  }else{
+    DB.ops.push(op);
+    msg=(QO.t==='C'?'Compra':QO.t==='V'?'Venta':'Dividendo')+' de '+a.name.split(/\s+/).slice(0,2).join(' ')+' guardada';
+    undo=()=>{
+      DB.ops=DB.ops.filter(o=>o.id!==op.id);
+      if(created&&!DB.ops.some(o=>o.aid===created.id))DB.assets=DB.assets.filter(x=>x.id!==created.id);
+    };
+  }
+  if(QO.t!=='D'){try{localStorage.setItem('cv6_lastFee',String(op.f));}catch(e){}}
+  saveDB();closeSheet();rebuildDayPct();renderAll();
+  actionToast(msg,'Deshacer',()=>{undo();saveDB();rebuildDayPct();renderAll();showToast('Deshecho');});
+  if(created&&created.ticker){
+    if(!(created.price>0))syncPrices({silent:true});
+    ensureHistory().then(ch=>{if(ch)renderDashLight();});
+  }
+}
+function qoDelete(){
+  const btn=G('qo-del');
+  if(!QO.delArm){QO.delArm=true;if(btn){btn.textContent='Toca otra vez para eliminar';btn.classList.add('arm');}return;}
+  const id=QO.editId;const prev=DB.ops.find(o=>o.id===id);if(!prev)return;
+  DB.ops=DB.ops.filter(o=>o.id!==id);
+  if(typeof purgeOrphans==='function')purgeOrphans();
+  saveDB();closeSheet();rebuildDayPct();renderAll();
+  actionToast('Operación eliminada','Deshacer',()=>{DB.ops.push(prev);syncAssetsFromOps();saveDB();rebuildDayPct();renderAll();});
+}
+
+/* ════ 12 · AVISOS CON ACCIÓN, GESTOS Y ARRANQUE ════ */
+let _atT=null;
+function actionToast(msg,label,fn){
+  let t=G('atoast');
+  if(!t){t=document.createElement('div');t.id='atoast';t.className='atoast';document.body.appendChild(t);}
+  t.innerHTML='<span></span><button></button>';
+  t.firstChild.textContent=msg;
+  const b=t.lastChild;b.textContent=label;
+  b.onclick=()=>{t.classList.remove('on');clearTimeout(_atT);try{fn();}catch(e){console.warn(e);}};
+  requestAnimationFrame(()=>t.classList.add('on'));
+  clearTimeout(_atT);_atT=setTimeout(()=>t.classList.remove('on'),5500);
+}
+
+/* Al abrir cualquier hoja se retira el aviso con «Deshacer» para que no la tape. */
+const _openSheetLegacy=openSheet;
+openSheet=function(html){
+  const at=G('atoast');if(at)at.classList.remove('on');
+  _openSheetLegacy(html);
+  const sh=G('sheet');if(sh)sh.scrollTop=0;
+};
+/* Tras importar el CSV del bróker se descargan los precios al momento
+   (fuentes gratuitas), para que la cartera no se quede a precio de compra. */
+const _confirmBrokerImportLegacy=confirmBrokerImport;
+confirmBrokerImport=function(){
+  _confirmBrokerImportLegacy();
+  try{auditTickers();}catch(e){}
+  tlInvalidate();
+  setTimeout(()=>syncPrices({silent:true}),150);
+};
+/* Teclado del iPhone: la hoja sube para quedar siempre por encima del teclado. */
+function initKeyboardLift(){
+  const vv=window.visualViewport,sh=G('sheet');if(!vv||!sh)return;
+  const upd=()=>{
+    const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+    if(kb>80){sh.style.bottom=kb+'px';sh.style.maxHeight=Math.max(240,vv.height-10)+'px';sh.classList.add('kb');}
+    else{sh.style.bottom='';sh.style.maxHeight='';sh.classList.remove('kb');}
+  };
+  vv.addEventListener('resize',upd);vv.addEventListener('scroll',upd);
+}
+
+/* Desliza hacia abajo en Panel o Cartera para actualizar precios. */
+function initPullToRefresh(){
+  const main=G('main'),ind=G('ptr');if(!main||!ind)return;
+  let y0=null,x0=0,pull=0;
+  const reset=()=>{y0=null;pull=0;ind.style.transform='translate(-50%,-48px)';ind.classList.remove('ready');};
+  main.addEventListener('touchstart',e=>{
+    if(main.scrollTop>0||(curView!=='dash'&&curView!=='cartera')||_syncP)return;
+    if(e.target.closest('canvas,input,.vchips,.pv-rng'))return;
+    y0=e.touches[0].clientY;x0=e.touches[0].clientX;pull=0;
+  },{passive:true});
+  main.addEventListener('touchmove',e=>{
+    if(y0==null)return;
+    const dy=e.touches[0].clientY-y0,dx=Math.abs(e.touches[0].clientX-x0);
+    if(dy<=0||main.scrollTop>0||dx>dy){reset();return;}
+    pull=Math.min(dy*0.55,96);
+    ind.style.transform='translate(-50%,'+(pull-48)+'px)';
+    ind.classList.toggle('ready',pull>64);
+    ind.lastChild.textContent=pull>64?'Suelta para actualizar':'Desliza para actualizar';
+  },{passive:true});
+  main.addEventListener('touchend',()=>{
+    if(y0!=null&&pull>64)doSync();
+    reset();
+  },{passive:true});
+}
+
+/* Navegación: repintar la vista al entrar (los datos pudieron cambiar
+   mientras estaba oculta) */
+const _navToLegacy=navTo;
+navTo=function(v){
+  _navToLegacy(v);
+  try{
+    if(v==='dash')renderDash();
+    else if(v==='cartera')renderCartera();
+  }catch(e){console.warn(e);}
+};
+
+const FONT_STACK="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
+document.addEventListener('DOMContentLoaded',()=>{
+  try{
+    initDB();
+    if(typeof dedupeAssets==='function')dedupeAssets();
+    try{auditTickers();}catch(e){}
+    if(chartReady()){initChartDefaults();Chart.defaults.font.family=FONT_STACK;Chart.defaults.font.size=11;}
+    const vt=G('ver-chip');if(vt&&typeof APP_VERSION!=='undefined')vt.textContent=APP_VERSION;
+    try{
+      const saved=JSON.parse(localStorage.getItem('cv6_fx')||'null');
+      if(saved&&saved.r){Object.assign(FX_RATES,saved.r);FX_LOADED=true;}
+    }catch(e){}
+    rebuildDayPct();
+    let r0='MAX',m0='eur';
+    try{r0=localStorage.getItem('cv6_range')||'MAX';m0=localStorage.getItem('cv6_mode')||'eur';}catch(e){}
+    if(!RANGES.some(x=>x[0]===r0))r0='MAX';
+    PV.hero=makePerfView('h2',{range:r0,mode:m0});
+    renderAll();
+    initPrivacy();
+    initPullToRefresh();
+    initKeyboardLift();
+    setInterval(()=>{renderFreshness();if(curView==='dash')renderDayChip();},30000);
+    loadFxFast().then(ok=>{if(ok)renderAll();}).catch(()=>{});
+    /* histórico caducado y tickers por ISIN: en segundo plano y gratis */
+    setTimeout(()=>{
+      ensureHistory().then(ch=>{if(ch)renderDashLight();}).catch(()=>{});
+      autoResolveTickers().catch(()=>{});
+    },1500);
+    if(isAutoSyncEnabled()&&needsAutoSync(5*60000))setTimeout(()=>syncPrices({silent:true}),300);
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState!=='visible')return;
+      renderFreshness();
+      if(isAutoSyncEnabled()&&needsAutoSync(10*60000))syncPrices({silent:true});
+    });
+    try{
+      const isPWA=window.navigator.standalone===true||window.matchMedia('(display-mode:standalone)').matches;
+      if(isPWA)document.body.classList.add('pwa');
+    }catch(e){}
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }catch(err){
+    console.error('Boot error:',err);
+    const main=G('main');
+    if(main)main.innerHTML='<div style="padding:40px 20px;text-align:center;color:#ff6b7a;font-size:14px"><div style="font-size:32px;margin-bottom:16px">⚠</div><div style="color:#f4f8ff;font-weight:700;margin-bottom:8px">Error al iniciar</div><div style="color:#aebfd4;font-size:12px;margin-bottom:20px">'+_esc(err.message)+'</div><button onclick="location.reload()" style="padding:12px 24px;background:#22d3ee;border:none;border-radius:9px;color:#07101f;font-weight:700;font-size:14px;cursor:pointer">Reintentar</button></div>';
+  }
+});
+
 </script>
 </body>
 </html>
