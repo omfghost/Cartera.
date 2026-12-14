@@ -1257,6 +1257,13 @@ body{letter-spacing:-.005em}
   <details class="sblk sblk-coll"><summary class="sbt-sum"><span class="sbt"><span class="sbt-ic">✏️</span>EDITAR ACTIVOS</span><span class="sbt-chev">▾</span></summary><div class="sbs">Pulsa un activo para editar su nombre, tipo y ticker. &Uacute;til si la importaci&oacute;n asign&oacute; mal el tipo o si necesitas corregir el ticker para que se sincronicen los precios.</div><div id="cat-rows"></div></details>
   <details class="sblk sblk-coll"><summary class="sbt-sum"><span class="sbt"><span class="sbt-ic">📥</span>IMPORTAR OPERACIONES DE BROKER</span><span class="sbt-chev">▾</span></summary><div class="sbs">Importa tu historial desde un archivo CSV exportado de <b>Trade Republic</b>, <b>Binance</b>, <b>DEGIRO</b>, <b>Interactive Brokers</b>, <b>XTB</b> o <b>MyInvestor</b>. La app detecta el formato y a&ntilde;ade las operaciones autom&aacute;ticamente.</div><button class="sbtn" onclick="triggerBrokerImport()">&#128229; Importar archivo de broker</button><input type="file" id="brokerf" accept=".csv,.xlsx,.xls,.txt" style="display:none" onchange="handleBrokerImport(event)"><div style="font-size:11px;color:var(--w2);line-height:1.7;margin-top:10px"><b style="color:var(--w)">C&oacute;mo exportar:</b><br>&bull; <b>Trade Republic:</b> Perfil &rarr; Extractos &rarr; Exportar transacciones.<br>&bull; <b>Binance:</b> Cartera &rarr; Historial &rarr; Exportar registros.<br>&bull; <b>DEGIRO:</b> Actividad &rarr; Transacciones &rarr; Exportar CSV.<br>&bull; <b>Interactive Brokers:</b> Informes &rarr; Flex/Actividad &rarr; CSV.<br>&bull; <b>XTB:</b> Historial de cuenta &rarr; Exportar.<br>&bull; <b>MyInvestor:</b> Movimientos &rarr; Descargar.</div></details>
   <details class="sblk sblk-coll"><summary class="sbt-sum"><span class="sbt"><span class="sbt-ic">💾</span>COPIA DE SEGURIDAD</span><span class="sbt-chev">▾</span></summary><button class="sbtn" onclick="exportJSON()">&#128228; Exportar datos (JSON)</button><button class="sbtn" onclick="triggerImport()">&#128229; Importar datos (JSON)</button><input type="file" id="impf" accept=".json,application/json" style="display:none" onchange="handleImport(event)"><button class="sbtn danger" onclick="confirmReset()">&#128465; Borrar todos los datos</button></details>
+  <details class="sblk sblk-coll"><summary class="sbt-sum"><span class="sbt"><span class="sbt-ic">🔄</span>SINCRONIZACIÓN PRIVADA</span><span class="sbt-chev">▾</span></summary><div class="sbs">Descarga tus operaciones desde un archivo JSON privado (por ejemplo, un gist privado de GitHub) y las fusiona con las de este dispositivo sin duplicar. Se ejecuta sola al abrir la app si hay una URL guardada. El token, si lo usas, queda solo en este dispositivo.</div>
+    <input id="sync-url" type="url" placeholder="URL del JSON privado (gist raw o API)" style="width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border-radius:8px">
+    <input id="sync-token" type="password" placeholder="Token de acceso (opcional)" style="width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border-radius:8px">
+    <button class="sbtn" onclick="saveSyncConfig()">Guardar configuración</button>
+    <button class="sbtn" onclick="syncPrivateOps(true)">Sincronizar ahora</button>
+    <div id="sync-status" style="font-size:11px;color:var(--w2);line-height:1.7;margin-top:8px"></div>
+  </details>
   <details class="sblk sblk-coll"><summary class="sbt-sum"><span class="sbt"><span class="sbt-ic">🧾</span>IMPUESTOS SOBRE PLUSVAL&Iacute;AS</span><span class="sbt-chev">▾</span></summary><div class="sbs">Tipo impositivo aplicado para estimar el <b>neto despu&eacute;s de impuestos</b> de tus ganancias realizadas (mostrado bajo la tarjeta REALIZADO del Panel). Las p&eacute;rdidas se compensan con las ganancias antes de aplicar el tipo.</div>
     <div class="tax-input-row">
       <label class="tax-lbl">Tipo aplicado</label>
@@ -1441,7 +1448,7 @@ function searchCompanies(query){
 }
 'use strict';
 /* ════ MI CARTERA v7 ════ */
-const APP_VERSION='v13.1';      /* visible en header y Ajustes */
+const APP_VERSION='v13.2';      /* visible en header y Ajustes */
 
 /* Color de cada tipo de activo: paleta categórica validada (orden fijo, el
    color sigue al tipo, nunca a su posición en la lista). */
@@ -8234,6 +8241,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!RANGES.some(x=>x[0]===r0))r0='MAX';
     PV.hero=makePerfView('h2',{range:r0,mode:m0});
     renderAll();
+    fillSyncConfig();
+    setTimeout(()=>syncPrivateOps(false),400);
     initPrivacy();
     initPullToRefresh();
     initKeyboardLift();
@@ -8710,6 +8719,81 @@ function renderDiagnostico(){
       <div class="dg-d">${a.ticker?_esc(a.ticker):(isManual(a)?'manual':'—')} · ${cur}${cur!=='EUR'&&pxNat>0?' · '+fcur(pxNat,cur)+' = '+fe(pxEUR):pxNat>0&&!isManual(a)?' · '+fe(pxEUR):''} · ${fmtQty(pos.units)} uds.</div>
       <div class="dg-d">${state}</div></div>`;
   }).join('');
+}
+
+
+/* ── Sincronización privada de operaciones ──
+   Descarga un JSON con el mismo formato que la copia de seguridad
+   ({assets:[...], ops:[...]}) desde una URL privada configurada en
+   Ajustes y fusiona activos y operaciones por id, sin duplicar y sin
+   borrar nada de este dispositivo. Pensado para que un tercero de
+   confianza (p. ej. el asistente) añada operaciones al archivo privado
+   y aparezcan aquí al abrir la app. */
+function syncConfig(){
+  try{return{url:localStorage.getItem('cv6_syncUrl')||'',token:localStorage.getItem('cv6_syncToken')||''};}catch(e){return{url:'',token:''};}
+}
+function saveSyncConfig(){
+  const u=(G('sync-url')||{}).value||'',t=(G('sync-token')||{}).value||'';
+  try{
+    if(u.trim())localStorage.setItem('cv6_syncUrl',u.trim());else localStorage.removeItem('cv6_syncUrl');
+    if(t.trim())localStorage.setItem('cv6_syncToken',t.trim());else localStorage.removeItem('cv6_syncToken');
+  }catch(e){}
+  showToast('Configuración de sincronización guardada');
+  syncPrivateOps(true);
+}
+function fillSyncConfig(){
+  const c=syncConfig(),u=G('sync-url'),t=G('sync-token'),st=G('sync-status');
+  if(u&&!u.value)u.value=c.url;
+  if(t&&c.token)t.placeholder='Token guardado en este dispositivo';
+  if(st){try{const last=localStorage.getItem('cv6_syncLast');st.textContent=last?('Última sincronización: '+last):'';}catch(e){}}
+}
+async function syncPrivateOps(manual){
+  const c=syncConfig();
+  if(!c.url){if(manual)showToast('Configura primero la URL de sincronización');return;}
+  try{
+    const headers={'Accept':'application/json'};
+    if(c.token)headers['Authorization']='Bearer '+c.token;
+    const res=await fetch(c.url,{headers,cache:'no-store'});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    let data=await res.json();
+    /* Respuesta de la API de contenidos de GitHub: {content: base64} */
+    if(data&&typeof data.content==='string'&&!Array.isArray(data.ops)){
+      const bin=atob(data.content.replace(/\s/g,''));
+      const bytes=Uint8Array.from(bin,ch=>ch.charCodeAt(0));
+      data=JSON.parse(new TextDecoder('utf-8').decode(bytes));
+    }
+    /* Respuesta de la API de gists de GitHub: {files:{nombre:{content}}} */
+    if(data&&data.files&&!Array.isArray(data.ops)){
+      const f=Object.values(data.files).find(x=>x&&typeof x.content==='string');
+      if(!f)throw new Error('el gist no contiene ningún archivo');
+      data=JSON.parse(f.content);
+    }
+    if(!data||!Array.isArray(data.ops))throw new Error('el archivo no tiene el formato de Cartera');
+    const haveAssets=new Set(DB.assets.map(a=>a.id));
+    let newAssets=0,newOps=0;
+    (data.assets||[]).forEach(a=>{
+      if(a&&a.id&&!haveAssets.has(a.id)){DB.assets.push(a);haveAssets.add(a.id);newAssets++;}
+    });
+    const haveOps=new Set(DB.ops.map(o=>String(o.id)));
+    data.ops.forEach(o=>{
+      if(o&&o.aid&&o.dt&&(o.t==='C'||o.t==='V'||o.t==='D')&&!haveOps.has(String(o.id))){
+        DB.ops.push(o);haveOps.add(String(o.id));newOps++;
+      }
+    });
+    try{localStorage.setItem('cv6_syncLast',new Date().toLocaleString('es-ES'));}catch(e){}
+    if(newOps||newAssets){
+      syncAssetsFromOps();
+      if(typeof dedupeAssets==='function')dedupeAssets();
+      saveDB();tlInvalidate();rebuildDayPct();renderAll();
+      showToast('Sincronizado: '+newOps+' operaciones nuevas');
+      setTimeout(()=>syncPrices({silent:true}),200);
+    }else if(manual){
+      showToast('Ya estaba todo sincronizado');
+    }
+    fillSyncConfig();
+  }catch(err){
+    if(manual)showToast('No se pudo sincronizar: '+err.message);
+  }
 }
 
 /* ── Importar una copia de seguridad (JSON) ── */
