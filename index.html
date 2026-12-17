@@ -1065,6 +1065,23 @@ body{letter-spacing:-.005em}
 .chip,.tgl{padding:8px 14px;font-size:12px}
 .aact{min-height:42px}
 button:focus-visible,[onclick]:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+/* ── v13.4 · posición actual vs historial completo ── */
+.hist-btn{width:100%;min-height:48px;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--w);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.hist-btn small{display:block;font-size:11px;font-weight:500;color:var(--w3);margin-top:2px;text-align:left}
+.hist-back{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--w);font-size:13px;font-weight:700;cursor:pointer;padding:0 14px;margin-bottom:12px}
+.hist-cycle{margin-top:16px;border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.hist-cycle-h{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--bg2);padding:11px 12px;font-size:12px}
+.hist-cycle-h b{color:var(--w);font-size:13px}
+.hist-cycle-h span{color:var(--w3)}
+.hist-cycle-r{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist-op{display:grid;grid-template-columns:74px 1fr auto;gap:8px;align-items:center;padding:9px 12px;border-top:1px solid var(--line2);font-size:12px;font-variant-numeric:tabular-nums}
+.hist-op .hd{color:var(--w3)}
+.hist-op .ht{color:var(--w);font-weight:600}
+.hist-op .hs{display:block;color:var(--w3);font-weight:400;margin-top:2px}
+.hist-op .ha{text-align:right;color:var(--w);font-weight:700}
+.hist-op .hr{display:block;font-weight:600;margin-top:2px}
+.hist-lots{padding:10px 12px;border-top:1px solid var(--line2);font-size:12px;color:var(--w2);line-height:1.7}
+.pos{color:var(--up)}.neg{color:var(--down)}
 .amv,.acard-val,.sv{font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -1110,8 +1127,8 @@ button:focus-visible,[onclick]:focus-visible{outline:2px solid var(--c);outline-
   </div>
   <div class="sgrid">
     <div class="sc"><div class="sl">TOTAL INVERTIDO<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('total-invertido')">?</span></div><div class="sv hide-val sm" id="s-inv">&mdash;</div><div class="sv-sub hide-val" id="s-inv-act">&mdash;</div></div>
-    <div class="sc"><div class="sl">GANANCIA TOTAL<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('ganancia-total')">?</span></div><div class="sv g hide-val sm" id="s-gain">&mdash;</div></div>
-    <div class="sc"><div class="sl">RENT. TOTAL<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('rent-total')">?</span></div><div class="sv g" id="s-tot">&mdash;</div></div>
+    <div class="sc"><div class="sl">GANANCIA POS. ACTUAL<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('ganancia-total')">?</span></div><div class="sv g hide-val sm" id="s-gain">&mdash;</div><div class="sv-sub2 hide-val" id="s-gain-hist">&mdash;</div></div>
+    <div class="sc"><div class="sl">RENT. POS. ACTUAL<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('rent-total')">?</span></div><div class="sv g" id="s-tot">&mdash;</div></div>
     <div class="sc"><div class="sl">REALIZADO<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('realizado')">?</span></div><div class="sv hide-val sm" id="s-real">&mdash;</div><div class="sv-sub2 hide-val" id="s-real-net">&mdash;</div></div>
     <div class="sc">
       <div class="sl">CAGR ANUAL<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('cagr-media')">?</span></div>
@@ -1460,7 +1477,7 @@ function searchCompanies(query){
 }
 'use strict';
 /* ════ MI CARTERA v7 ════ */
-const APP_VERSION='v13.3';      /* visible en header y Ajustes */
+const APP_VERSION='v13.4';      /* visible en header y Ajustes */
 
 /* Color de cada tipo de activo: paleta categórica validada (orden fijo, el
    color sigue al tipo, nunca a su posición en la lista). */
@@ -1589,30 +1606,39 @@ function assetMetrics(a){
   const inv=pos.totalCost;
   const valOpen=pos.units*priceEUR;
   const val=valOpen+pos.totalProceeds;
-  const gain=val-inv;
+  const gain=val-inv;                       /* histórico completo */
+  const openCost=pos.costBasis;             /* lotes FIFO en cartera */
+  const openGain=pos.units>1e-9?valOpen-openCost:0;
   return {
     units:pos.units,costAvg:pos.costAvg,
     inv,val,gain,
     pct:inv>0?gain/inv:0,
+    histGain:gain,histPct:inv>0?gain/inv:0,
+    openGain,openPct:openCost>0?openGain/openCost:0,
+    cycleStart:pos.cycleStart,lots:pos.lots,
     curr:cur,priceEUR,
     /* desglose: útil para mostrar la composición */
     valOpen,                  /* lo que vale hoy lo que aún tienes */
-    realized:pos.totalProceeds,/* lo recibido por ventas (bruto) */
-    realizedPL:pos.realizedPL,/* ganancia/pérdida realizada (neta) */
-    openCost:pos.costBasis,   /* coste de las unidades que aún tienes */
+    realized:pos.totalProceeds,/* lo recibido por ventas e ingresos (bruto) */
+    realizedPL:pos.realizedPL,/* realizado ventas + ingresos (neto) */
+    realizedSales:pos.realizedSales,income:pos.income,
+    openCost,                 /* coste FIFO de las unidades que aún tienes */
   };
 }
 
 function portfolioTotals(){
   /* Total return de toda la cartera */
-  let inv=0,val=0,valOpen=0,realized=0,realizedPL=0,openCost=0;
+  let inv=0,val=0,valOpen=0,realized=0,realizedPL=0,openCost=0,openGain=0;
   DB.assets.forEach(a=>{
     const m=assetMetrics(a);
     inv+=m.inv;val+=m.val;valOpen+=m.valOpen;
     realized+=m.realized;realizedPL+=m.realizedPL;
-    openCost+=m.openCost||0;
+    openCost+=m.openCost||0;openGain+=m.openGain||0;
   });
-  return {inv,val,valOpen,realized,realizedPL,openCost,gain:val-inv,pct:inv>0?(val-inv)/inv:0};
+  return {inv,val,valOpen,realized,realizedPL,openCost,openGain,
+    openPct:openCost>0?openGain/openCost:0,
+    gain:val-inv,pct:inv>0?(val-inv)/inv:0,
+    histGain:val-inv,histPct:inv>0?(val-inv)/inv:0};
 }
 function unitsAtYearEnd(aid,year){
   const cut=year+'-12-31';let units=0;
@@ -1654,20 +1680,24 @@ function priceAtYearEnd(aid,year){
    Robusto frente a borrados parciales: si quedan ventas sin compra, las
    unidades nunca bajan de cero. Devuelve {units, costBasis} en EUR. */
 function positionAtDate(aid,dateStr){
-  let units=0,cost=0;
-  DB.ops.filter(o=>o.aid===aid&&o.dt<=dateStr).sort((a,b)=>a.dt.localeCompare(b.dt)).forEach(o=>{
-    if(o.t==='C'){units+=o.q;cost+=o.q*o.p+(o.f||0);}
+  /* FIFO: quedan los lotes más recientes, como en position() */
+  const lots=[];
+  DB.ops.filter(o=>o.aid===aid&&o.dt<=dateStr)
+    .sort((a,b)=>a.dt.localeCompare(b.dt)||((a.id||0)-(b.id||0))).forEach(o=>{
+    if(o.t==='C')lots.push({q:o.q,cost:o.q*o.p+(o.f||0)});
     else if(o.t==='V'){
-      if(units>1e-9){
-        const avg=cost/units;
-        const sold=Math.min(o.q,units);
-        cost-=sold*avg;units-=sold;
+      let rem=o.q;
+      while(rem>1e-9&&lots.length){
+        const take=Math.min(rem,lots[0].q);
+        lots[0].cost-=lots[0].cost*take/lots[0].q;
+        lots[0].q-=take;rem-=take;
+        if(lots[0].q<1e-9)lots.shift();
       }
-      /* si no quedan unidades para vender, la venta se ignora (datos rotos) */
     }
   });
-  if(units<1e-9){units=0;cost=0;}
-  return {units,cost};
+  const units=lots.reduce((s,l)=>s+l.q,0);
+  const cost=lots.reduce((s,l)=>s+l.cost,0);
+  return {units:units<1e-9?0:units,cost:units<1e-9?0:cost};
 }
 
 /* Valor de la cartera a fin de año en EUR.
@@ -3316,7 +3346,7 @@ async function mkPatr(){
         /* Eje izquierdo (€): patrimonio (valor de mercado de la posición abierta) */
         {label:'Patrimonio',data:h.map(x=>x.val),borderColor:'#4f9cff',borderWidth:2.5,fill:true,backgroundColor:g,pointRadius:h.length>24?0:3,pointHoverRadius:7,pointBackgroundColor:'#4f9cff',tension:.3,yAxisID:'y'},
         /* Eje derecho (%): rentabilidad acumulada real (ganancia / coste). */
-        {label:'Rent. total',data:h.map(x=>(x.pct||0)*100),borderColor:'#f2b54a',borderWidth:1.8,borderDash:[5,4],fill:false,pointRadius:0,pointHoverRadius:6,pointBackgroundColor:'#f2b54a',tension:.3,yAxisID:'y1'}
+        {label:'Rent. histórica',data:h.map(x=>(x.pct||0)*100),borderColor:'#f2b54a',borderWidth:1.8,borderDash:[5,4],fill:false,pointRadius:0,pointHoverRadius:6,pointBackgroundColor:'#f2b54a',tension:.3,yAxisID:'y1'}
       ]
     },
     options:{
@@ -3329,7 +3359,7 @@ async function mkPatr(){
           label:c=>{
             if(c.datasetIndex===0)return ' Patrimonio: '+fe(c.parsed.y);
             const v=c.parsed.y;
-            return ' Rent. total: '+(v>=0?'+':'')+v.toFixed(1)+'%';
+            return ' Rent. histórica: '+(v>=0?'+':'')+v.toFixed(1)+'%';
           }
         }}
       },
@@ -3517,14 +3547,17 @@ function refreshVolatilityCard(){
 }
 function portfolioTotalsByType(type){
   if(type==='Todos')return portfolioTotals();
-  let inv=0,val=0,valOpen=0,realized=0,realizedPL=0,openCost=0;
+  let inv=0,val=0,valOpen=0,realized=0,realizedPL=0,openCost=0,openGain=0;
   DB.assets.filter(a=>a.type===type).forEach(a=>{
     const m=assetMetrics(a);
     inv+=m.inv;val+=m.val;valOpen+=m.valOpen;
     realized+=m.realized;realizedPL+=m.realizedPL;
-    openCost+=m.openCost||0;
+    openCost+=m.openCost||0;openGain+=m.openGain||0;
   });
-  return {inv,val,valOpen,realized,realizedPL,openCost,gain:val-inv,pct:inv>0?(val-inv)/inv:0};
+  return {inv,val,valOpen,realized,realizedPL,openCost,openGain,
+    openPct:openCost>0?openGain/openCost:0,
+    gain:val-inv,pct:inv>0?(val-inv)/inv:0,
+    histGain:val-inv,histPct:inv>0?(val-inv)/inv:0};
 }
 /* [v13] renderHeroFilter → reemplazada en v13.js */
 /* [v13] toggleHeroSel → reemplazada en v13.js */
@@ -4825,20 +4858,14 @@ function openYearDetail(year){
   const ventas=ops.filter(o=>o.t==='V');
   const invertido=compras.reduce((s,o)=>s+o.q*o.p+(o.f||0),0);
   const recuperado=ventas.reduce((s,o)=>s+o.q*o.p-(o.f||0),0);
-  /* ganancia/pérdida realizada en ventas de ese año (precio venta vs coste medio) */
+  /* ganancia/pérdida realizada en ventas de ese año (FIFO, v13.4) */
   let realizado=0;
-  ventas.forEach(o=>{
-    const a=DB.assets.find(x=>x.id===o.aid);
-    if(!a)return;
-    /* coste medio hasta la fecha de la venta */
-    let units=0,cost=0;
-    DB.ops.filter(x=>x.aid===o.aid&&x.dt<=o.dt).sort((x,y)=>x.dt.localeCompare(y.dt)).forEach(x=>{
-      if(x.dt===o.dt&&x.id===o.id)return;
-      if(x.t==='C'){cost+=x.q*x.p+(x.f||0);units+=x.q;}
-      else{if(units>0){cost-=(cost/units)*x.q;}units-=x.q;}
-    });
-    const avg=units>0?cost/units:o.p;
-    realizado+=(o.p-avg)*o.q-(o.f||0);
+  [...new Set(ventas.map(o=>o.aid))].forEach(aid=>{
+    const h=assetHistory(aid);
+    [...h.cycles,...(h.currentCycle?[h.currentCycle]:[])].forEach(c=>
+      c.ops.forEach(({op:o,realized})=>{
+        if(o.t==='V'&&o.dt.slice(0,4)===String(year))realizado+=realized;
+      }));
   });
   const aName=id=>{const a=DB.assets.find(x=>x.id===id);return a?a.name:'—';};
   const opRows=ops.length?ops.map(o=>`
@@ -4922,24 +4949,24 @@ const PANEL_GLOSSARY={
     n:'La diferencia entre los dos te dice cuánto has rotado: si "Activas" es mucho menor que "Total", has vendido y reinvertido mucho.'
   },
   'ganancia-total':{
-    t:'Ganancia total',
+    t:'Ganancia posición actual',
     q:'¿Qué es?',
-    a:'Beneficio o pérdida total de tu actividad inversora, en euros.',
-    h:'(Activos totales + dinero recibido por ventas) − Total invertido. Combina lo realizado y lo no realizado.',
+    a:'Beneficio o pérdida de las posiciones que tienes abiertas ahora, en euros.',
+    h:'Valor actual de tus posiciones abiertas − coste FIFO de los lotes que quedan en cartera. No incluye ciclos cerrados ni ventas parciales anteriores; el histórico completo va en pequeño debajo y en el historial de cada activo.',
     n:'Verde = ganancia; rojo = pérdida.'
   },
   'rent-total':{
-    t:'Rent. total',
+    t:'Rent. posición actual',
     q:'¿Qué es?',
-    a:'Rentabilidad acumulada desde tu primera operación, en porcentaje.',
-    h:'Ganancia total ÷ Total invertido. Es el rendimiento "real" de tu dinero invertido.',
-    n:'Verde = ganancia; rojo = pérdida. Una rentabilidad de +10% significa que €100 invertidos valen ahora €110 (incluyendo lo vendido).'
+    a:'Rentabilidad solo de las posiciones que tienes abiertas ahora, desde que se abrió cada ciclo actual.',
+    h:'Ganancia de la posición actual ÷ coste FIFO de los lotes en cartera. Excluye ciclos cerrados y ventas parciales anteriores.',
+    n:'El resultado histórico completo (con lo ya vendido) se muestra en pequeño bajo la ganancia y en el historial completo de cada activo.'
   },
   'realizado':{
     t:'Realizado (acumulado)',
     q:'¿Qué es?',
     a:'Suma de ganancias y pérdidas <b>realizadas</b> (= ya materializadas en ventas) a lo largo de toda tu historia. Debajo, en pequeño, el <b>neto estimado después de impuestos</b>.',
-    h:'Por cada venta: (precio venta − precio medio de compra) × unidades vendidas − comisiones. Sumado a lo largo del tiempo. El neto aplica el tipo impositivo configurado en Ajustes sobre el saldo positivo (las pérdidas se compensan antes).',
+    h:'Por cada venta: importe recibido − coste FIFO de los lotes vendidos (comisiones incluidas). Sumado a lo largo del tiempo. El neto aplica el tipo impositivo configurado en Ajustes sobre el saldo positivo (las pérdidas se compensan antes).',
     n:'Verde = balance positivo de ventas. El neto es una <b>estimación orientativa</b>: el tipo real depende de tu situación fiscal global. Cambia el tipo en Ajustes → Impuestos sobre plusvalías.'
   },
   'cagr':{
@@ -7665,8 +7692,9 @@ function refreshDashCardsOnly(){
   renderDayChip();
   setText('s-inv',fe(T.inv));
   setText('s-inv-act','Activas: '+fe(T.openCost||0));
-  const sg=G('s-gain');if(sg){sg.textContent=(T.gain>=0?'+':'−')+fe(Math.abs(T.gain));sg.className='sv hide-val sm '+(T.gain>=0?'g':'r');}
-  const st=G('s-tot');if(st){st.textContent=fpS(T.pct);st.className='sv '+(T.pct>=0?'g':'r');}
+  const sg=G('s-gain');if(sg){sg.textContent=(T.openGain>=0?'+':'−')+fe(Math.abs(T.openGain));sg.className='sv hide-val sm '+(T.openGain>=0?'g':'r');}
+  const sgh=G('s-gain-hist');if(sgh)sgh.textContent='Histórico completo: '+(T.histGain>=0?'+':'−')+fe(Math.abs(T.histGain));
+  const st=G('s-tot');if(st){st.textContent=fpS(T.openPct);st.className='sv '+(T.openPct>=0?'g':'r');}
   const sr=G('s-real');
   if(sr){
     sr.textContent=(T.realizedPL>=0?'+':'−')+fe(Math.abs(T.realizedPL));
@@ -7757,7 +7785,7 @@ function renderCarteraSummary(){
   cs.innerHTML=`<div class="csum2">
     <div class="cs-c"><div class="csum-lbl">Valor</div><div class="csum-val hide-val sm">${fe(T.valOpen)}</div></div>
     <div class="cs-c"><div class="csum-lbl">${dc&&!dc.today?'Últ. sesión':'Hoy'}</div><div class="csum-val ${dc?(dc.abs>=0?'g':'r'):''}">${dc?fpS(dc.pct):'—'}</div><div class="csum-sub hide-val sm">${dc?feS(dc.abs):''}</div></div>
-    <div class="cs-c"><div class="csum-lbl">Rent. total</div><div class="csum-val ${T.pct>=0?'g':'r'}">${fpS(T.pct)}</div><div class="csum-sub hide-val sm">${feS(T.gain)}</div></div>
+    <div class="cs-c"><div class="csum-lbl">Rent. pos. actual</div><div class="csum-val ${T.openPct>=0?'g':'r'}">${fpS(T.openPct)}</div><div class="csum-sub hide-val sm">${feS(T.openGain)}</div></div>
     <button class="csum-sess" onclick="openChartSheet('1D','Todos')" aria-label="Gráfico de la cartera">${_CHART_SVG}</button>
   </div>`;
 }
@@ -8397,31 +8425,69 @@ document.addEventListener('DOMContentLoaded',()=>{
 TYPE_SHORT['Depósitos']='Plazo fijo';
 
 /* ── Motor: posición de un activo (ahora cuenta dividendos e ingresos) ── */
-function position(aid){
-  const ops=DB.ops.filter(o=>o.aid===aid).sort((a,b)=>a.dt.localeCompare(b.dt)||((a.id||0)-(b.id||0)));
-  let units=0,costBasis=0,totalCost=0,totalProceeds=0,realizedPL=0,income=0;
+/* v13.4 · Motor FIFO por lotes y ciclos.
+   Un ciclo va desde que la posición pasa de 0 a >0 hasta que vuelve a 0.
+   La posición actual solo contiene los lotes FIFO que quedan en cartera:
+   su coste excluye ciclos cerrados y la parte ya vendida en ventas
+   parciales (comisiones incluidas proporcionalmente en cada lote). */
+function assetHistory(aid){
+  const ops=DB.ops.filter(o=>o.aid===aid)
+    .sort((a,b)=>a.dt.localeCompare(b.dt)||((a.id||0)-(b.id||0)));
+  const lots=[];let units=0,totalCost=0,totalProceeds=0;
+  let realizedSales=0,income=0;
+  const cycles=[];let cur=null;
+  const newCycle=dt=>({start:dt,end:null,ops:[],realizedSales:0,income:0,invested:0,proceeds:0});
   ops.forEach(o=>{
     if(o.t==='C'){
-      units+=o.q;
-      costBasis+=o.q*o.p+(o.f||0);
-      totalCost+=o.q*o.p+(o.f||0);
+      if(units<=1e-9&&!cur)cur=newCycle(o.dt);
+      const cost=o.q*o.p+(o.f||0);
+      lots.push({q:o.q,cost,dt:o.dt,price:o.p});
+      units+=o.q;totalCost+=cost;
+      if(cur){cur.invested+=cost;cur.ops.push({op:o,amount:-cost});}
     }else if(o.t==='V'){
-      const avg=units>0?costBasis/units:0;
-      const sold=Math.min(o.q,units);
+      if(!cur)cur=newCycle(o.dt);
       const proceeds=o.q*o.p-(o.f||0);
-      const costOfSold=sold*avg;
-      realizedPL+=proceeds-costOfSold;
-      units-=sold;costBasis-=costOfSold;
-      totalProceeds+=proceeds;
+      let rem=o.q,costSold=0;
+      while(rem>1e-9&&lots.length){
+        const take=Math.min(rem,lots[0].q);
+        const c=lots[0].cost*take/lots[0].q;
+        costSold+=c;lots[0].cost-=c;lots[0].q-=take;rem-=take;
+        if(lots[0].q<1e-9)lots.shift();
+      }
+      const sold=Math.min(o.q,units);
+      units-=sold;if(units<1e-9)units=0;
+      const r=proceeds-costSold;
+      realizedSales+=r;totalProceeds+=proceeds;
+      cur.realizedSales+=r;cur.proceeds+=proceeds;
+      cur.ops.push({op:o,amount:proceeds,realized:r,costSold});
+      if(units<=1e-9){cur.end=o.dt;cycles.push(cur);cur=null;lots.length=0;}
     }else if(o.t==='D'){
-      /* dividendo, alquiler, cupón o intereses cobrados: dinero recibido
-         que cuenta como ganancia realizada */
+      /* dividendos/ingresos: nunca se mezclan en la rentabilidad de la
+         posición actual; van al realizado del ciclo en curso o sueltos */
       const amt=o.q*o.p-(o.f||0);
-      totalProceeds+=amt;realizedPL+=amt;income+=amt;
+      income+=amt;totalProceeds+=amt;
+      if(cur){cur.income+=amt;cur.proceeds+=amt;cur.ops.push({op:o,amount:amt,realized:amt});}
+      else{
+        let loose=cycles.find(c=>c.loose);
+        if(!loose){loose=newCycle(o.dt);loose.loose=true;loose.end=o.dt;cycles.push(loose);}
+        loose.income+=amt;loose.proceeds+=amt;loose.end=o.dt;
+        loose.ops.push({op:o,amount:amt,realized:amt});
+      }
     }
   });
-  if(units<1e-9){units=0;costBasis=0;}
-  return {units,costBasis,costAvg:units>0?costBasis/units:0,totalCost,totalProceeds,realizedPL,income};
+  const costBasis=units>1e-9?lots.reduce((sum,l)=>sum+l.cost,0):0;
+  return {ops,cycles,currentCycle:cur,lots:units>1e-9?lots:[],
+    units,costBasis,totalCost,totalProceeds,realizedSales,income,
+    realizedPL:realizedSales+income,
+    cycleStart:cur?cur.start:null};
+}
+function position(aid){
+  const h=assetHistory(aid);
+  return {units:h.units,costBasis:h.costBasis,
+    costAvg:h.units>0?h.costBasis/h.units:0,
+    totalCost:h.totalCost,totalProceeds:h.totalProceeds,
+    realizedPL:h.realizedPL,realizedSales:h.realizedSales,income:h.income,
+    cycleStart:h.cycleStart,lots:h.lots,cycles:h.cycles,currentCycle:h.currentCycle};
 }
 
 /* ── Activos sin cotización ──
@@ -8681,7 +8747,8 @@ function renderPositions(){
   });
   items.sort((x,y)=>{
     if(posSort==='rent'){
-      const ra=x.m.inv>0?x.m.pct:-Infinity,rb=y.m.inv>0?y.m.pct:-Infinity;
+      const ra=x.m.units>1e-9?x.m.openPct:(x.m.inv>0?x.m.histPct:-Infinity);
+      const rb=y.m.units>1e-9?y.m.openPct:(y.m.inv>0?y.m.histPct:-Infinity);
       return rb-ra;
     }
     return y.m.valOpen-x.m.valOpen;
@@ -8717,12 +8784,14 @@ function renderPositions(){
     const expBtn=a.ticker&&!man
       ?`<button class="acard-exp" onclick="event.stopPropagation();navTo('explorar');setTimeout(()=>exploreExample('${a.ticker}'),300)" aria-label="Analizar en Explorar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>`:'';
     let grid,acts,extra='';
-    const gainTxt=(m.gain>=0?'+':'−')+fe(Math.abs(m.gain));
+    const dispGain=closed?m.histGain:m.openGain;
+    const dispPct=closed?m.histPct:m.openPct;
+    const gainTxt=(dispGain>=0?'+':'−')+fe(Math.abs(dispGain));
     if(a.dep){
       const d=depInfo(a);
       grid=`<div><div class="aml">Valor hoy</div><div class="amv hide-val sm">${fe(m.valOpen)}</div></div>
         <div><div class="aml">Depositado</div><div class="amv hide-val sm">${fe(m.openCost)}</div></div>
-        <div><div class="aml">Intereses</div><div class="amv hide-val sm ${pc(m.gain)}">${gainTxt}</div></div>
+        <div><div class="aml">Intereses</div><div class="amv hide-val sm ${pc(dispGain)}">${gainTxt}</div></div>
         <div><div class="aml">Al vencimiento</div><div class="amv hide-val sm">${closed?'—':fe(d.valEnd)}</div></div>
         <div><div class="aml">Interés anual</div><div class="amv">${fmtNum(a.dep.rate*100,2)} %</div></div>
         <div><div class="aml">Vence</div><div class="amv">${fDate(_keyTs(a.dep.end))}</div></div>`;
@@ -8733,8 +8802,8 @@ function renderPositions(){
     }else{
       grid=`<div><div class="aml">Valor</div><div class="amv hide-val sm">${fe(m.valOpen)}</div></div>
         <div><div class="aml">${man?'Coste':'Invertido'}</div><div class="amv hide-val sm">${fe(m.openCost)}</div></div>
-        <div><div class="aml">Rent. total</div><div class="amv ${pc(m.pct)}">${m.inv>0?fpS(m.pct):'—'}</div></div>
-        <div><div class="aml">Ganancia total</div><div class="amv hide-val sm ${pc(m.gain)}">${gainTxt}</div></div>
+        <div><div class="aml">${closed?'Rent. histórica':'Rent. pos. actual'}</div><div class="amv ${pc(dispPct)}">${(closed?m.inv>0:m.openCost>0)?fpS(dispPct):'—'}</div></div>
+        <div><div class="aml">${closed?'Resultado histórico':'Ganancia pos. actual'}</div><div class="amv hide-val sm ${pc(dispGain)}">${gainTxt}</div></div>
         ${man?`<div><div class="aml">Valorado</div><div class="amv">${a.valTs?relTime(a.valTs):(a.vh&&a.vh.length?fDate(_keyTs(a.vh[a.vh.length-1][0])):'—')}</div></div>`
           :`<div><div class="aml">Unidades · P.&nbsp;acción</div><div class="amv">${fmtQty(m.units)}&nbsp;<small class="hide-val sm">·&nbsp;${pxTxt}</small></div></div>`}
         <div><div class="aml">Peso</div><div class="amv">${fmtNum(peso*100,1)} %</div></div>`;
@@ -8775,11 +8844,17 @@ function showAssetDetail(id){
   const a=DB.assets.find(x=>x.id===id);if(!a)return;
   const m=assetMetrics(a),man=isManual(a),cur=assetCurrency(a);
   const cell=(l,v,cls,sub)=>`<div class="ad-c"><div class="ad-l">${l}</div><div class="ad-v ${cls||''}">${v}</div>${sub?`<div class="ad-s">${sub}</div>`:''}</div>`;
-  const gainTxt=(m.gain>=0?'+':'−')+fe(Math.abs(m.gain));
+  const closed=m.units<=1e-9;
+  const dispGain=closed?m.histGain:m.openGain;
+  const dispPct=closed?m.histPct:m.openPct;
+  const gainTxt=(dispGain>=0?'+':'−')+fe(Math.abs(dispGain));
   let cells=cell('Valor actual',fe(m.valOpen),'hide-val sm')
-    +cell(a.dep?'Depositado':man?'Coste':'Invertido (posición abierta)',fe(m.openCost),'hide-val sm')
-    +cell('Ganancia total',gainTxt,'hide-val sm '+pc(m.gain))
-    +cell('Rent. total',m.inv>0?fpS(m.pct):'—',pc(m.pct));
+    +cell(a.dep?'Depositado':man?'Coste':'Coste posición actual',fe(m.openCost),'hide-val sm',
+      !closed&&m.cycleStart?'desde '+fDate(_keyTs(m.cycleStart))+' · lotes FIFO':'')
+    +cell(closed?'Resultado histórico':'Ganancia posición actual',gainTxt,'hide-val sm '+pc(dispGain))
+    +cell(closed?'Rent. histórica':'Rent. posición actual',
+      (closed?m.inv>0:m.openCost>0)?fpS(dispPct):'—',pc(dispPct),
+      closed?'':'sin ciclos anteriores ni ventas parciales');
   let info='';
   if(a.dep){
     const d=depInfo(a),at=realizedAfterTax(Math.max(0,d.intEnd));
@@ -8810,13 +8885,69 @@ function showAssetDetail(id){
   openSheet(`<div class="qo ad">
     <div class="qo-head"><div class="ad-ttl">${assetLogoHtml(a)}<div><div class="qo-title">${_esc(a.name)}</div><div class="ad-k">${typeChip(a)}</div></div></div><button class="xs-x" onclick="closeSheet()" aria-label="Cerrar">✕</button></div>
     <div class="ad-grid">${cells}</div>
-    ${info}${annHtml}
+    ${info}
+    <button class="hist-btn" onclick="showAssetHistory('${a.id}')"><span>Historial completo<small>Todas las operaciones, ciclos cerrados y resultado histórico</small></span><span>›</span></button>
+    ${annHtml}
     <div class="ad-acts">
       ${a.dep?`<button class="aact" onclick="openDepEdit('${a.id}')">Editar plazo fijo</button>`
         :man&&m.units>0&&a.type!=='Liquidez'?`<button class="aact" onclick="openValueUpdate('${a.id}')">Actualizar valor</button><button class="aact" onclick="openAssetEditor('${a.id}')">Editar</button>`
         :`<button class="aact" onclick="openAssetEditor('${a.id}')">Editar activo</button>`}
       <button class="aact sell" onclick="delAsset('${a.id}')">Eliminar</button>
     </div></div>`);
+}
+
+/* ── Historial completo de un activo (v13.4) ──
+   Aquí sí entra toda la historia: ciclos cerrados, ventas parciales,
+   dividendos/ingresos y resultado histórico acumulado. La rentabilidad
+   de la posición actual se calcula aparte, solo con los lotes FIFO
+   que quedan en cartera. */
+function showAssetHistory(id){
+  const a=DB.assets.find(x=>x.id===id);if(!a)return;
+  const m=assetMetrics(a),h=assetHistory(id),man=isManual(a);
+  const cell=(l,v,cls,sub)=>`<div class="ad-c"><div class="ad-l">${l}</div><div class="ad-v ${cls||''}">${v}</div>${sub?`<div class="ad-s">${sub}</div>`:''}</div>`;
+  const sgn=v=>(v>=0?'+':'−')+fe(Math.abs(v));
+  const summary=cell('Resultado histórico',sgn(m.histGain),'hide-val sm '+pc(m.histGain),
+      'realizado + posición actual')
+    +cell('Rent. histórica',m.inv>0?fpS(m.histPct):'—',pc(m.histPct),'sobre todo lo comprado')
+    +cell('Realizado en ventas',sgn(h.realizedSales),'hide-val sm '+pc(h.realizedSales))
+    +cell('Dividendos e ingresos',fe(h.income),'hide-val sm')
+    +cell('Total comprado',fe(h.totalCost),'hide-val sm')
+    +cell('Total recibido',fe(h.totalProceeds),'hide-val sm','ventas e ingresos');
+  const opLbl=o=>man?(o.t==='D'?'Ingreso':o.t==='V'?'Retirada':'Aportación')
+    :(o.t==='D'?'Dividendo':o.t==='V'?'Venta':'Compra');
+  const allCycles=h.currentCycle?[...h.cycles,h.currentCycle]:h.cycles;
+  const cyclesHtml=allCycles.map((c,i)=>{
+    const isCur=c===h.currentCycle;
+    const title=c.loose?'Ingresos fuera de ciclo'
+      :isCur?('Ciclo actual · desde '+fDate(_keyTs(c.start)))
+      :('Ciclo '+(i+1)+' · cerrado');
+    const dates=c.loose?'':(fDate(_keyTs(c.start))+(c.end?' → '+fDate(_keyTs(c.end)):' → hoy'));
+    const cycReal=c.realizedSales+c.income;
+    const opsHtml=c.ops.map(({op:o,amount,realized})=>{
+      const detail=(o.t==='D'||man)?''
+        :fmtQty(o.q)+' × '+fe(o.p)+((o.f||0)?' · comisión '+fe(o.f):'');
+      const real=(o.t==='V'||o.t==='D')
+        ?`<span class="hr ${pc(realized)}">resultado ${sgn(realized)}</span>`:'';
+      return `<div class="hist-op"><span class="hd">${fDate(_keyTs(o.dt))}</span>
+        <span class="ht">${opLbl(o)}${detail?`<span class="hs">${detail}</span>`:''}</span>
+        <span class="ha hide-val sm">${amount>=0?'+':'−'}${fe(Math.abs(amount))}${real}</span></div>`;
+    }).join('');
+    const lotsHtml=isCur&&h.lots.length
+      ?`<div class="hist-lots"><b>Lotes en cartera (FIFO):</b><br>`+
+        h.lots.map(l=>fmtQty(l.q)+' uds. del '+fDate(_keyTs(l.dt))+' · coste '+fe(l.cost)).join('<br>')+
+        `<br>Valor actual ${fe(m.valOpen)} · ganancia posición actual <b class="${pc(m.openGain)}">${sgn(m.openGain)} (${fpS(m.openPct)})</b></div>`:'';
+    return `<div class="hist-cycle">
+      <div class="hist-cycle-h"><div><b>${title}</b><br><span>${dates}</span></div>
+      <div class="hist-cycle-r ${pc(cycReal)}">${sgn(cycReal)}</div></div>
+      ${opsHtml}${lotsHtml}</div>`;
+  }).join('');
+  openSheet(`<div class="qo ad">
+    <button class="hist-back" onclick="showAssetDetail('${a.id}')">‹ Volver al detalle</button>
+    <div class="qo-head"><div class="ad-ttl">${assetLogoHtml(a)}<div><div class="qo-title">${_esc(a.name)}</div><div class="ad-k">Historial completo</div></div></div><button class="xs-x" onclick="closeSheet()" aria-label="Cerrar">✕</button></div>
+    <div class="ad-grid">${summary}</div>
+    ${cyclesHtml||'<div class="ad-note">Sin operaciones registradas.</div>'}
+    <div class="ad-note">La rentabilidad de la posición actual solo usa los lotes FIFO que quedan en cartera; los ciclos cerrados y las ventas parciales anteriores solo aparecen en este historial.</div>
+  </div>`);
 }
 
 /* ── Diagnóstico de precios (Ajustes) ── */
