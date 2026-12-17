@@ -1054,6 +1054,18 @@ body{letter-spacing:-.005em}
 .amv.pos,.ad-v.pos{color:var(--up)}.amv.neg,.ad-v.neg{color:var(--down)}
 .acard-logo-i{color:var(--w)!important}
 
+
+/* ── v13.3 · botones táctiles y legibilidad ── */
+.hbt{width:44px;height:44px;border-radius:12px}
+.sync-s{min-height:34px;font-size:12.5px;padding-bottom:10px}
+.sync-bar{height:4px}
+.nb{min-height:58px}
+.fab{min-height:52px;font-size:15px}
+.pv-rng>button{height:38px;font-size:13px}
+.chip,.tgl{padding:8px 14px;font-size:12px}
+.aact{min-height:42px}
+button:focus-visible,[onclick]:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.amv,.acard-val,.sv{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -1448,7 +1460,7 @@ function searchCompanies(query){
 }
 'use strict';
 /* ════ MI CARTERA v7 ════ */
-const APP_VERSION='v13.2';      /* visible en header y Ajustes */
+const APP_VERSION='v13.3';      /* visible en header y Ajustes */
 
 /* Color de cada tipo de activo: paleta categórica validada (orden fijo, el
    color sigue al tipo, nunca a su posición en la lista). */
@@ -1880,13 +1892,14 @@ function fbig(v){/* formatea cifras grandes en B/M */
    - Los proxies se lanzan EN PARALELO y gana el primero que responda. */
 
 /* Proxies CORS. Cada uno envuelve la URL destino a su manera. */
+/* v13.3: proxies verificados el 17/12/2026. corsproxy.io (401 sin clave),
+   thingproxy (caído) y cors-anywhere (403 demo) se retiraron: solo
+   añadían espera en cada actualización. */
 const PROXIES=[
   u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
-  u=>'https://corsproxy.io/?url='+encodeURIComponent(u),
+  u=>'https://api.allorigins.win/get?url='+encodeURIComponent(u),
   u=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(u),
-  u=>'https://thingproxy.freeboard.io/fetch/'+u,
   u=>'https://test.cors.workers.dev/?'+u,
-  u=>'https://cors-anywhere.herokuapp.com/'+u,
 ];
 
 const FETCH_CACHE={};
@@ -1985,7 +1998,7 @@ async function smartFetch(url,opts){
   /* intento directo */
   if(opts.tryDirect){
     try{
-      const r=await fetch(url,{signal:AbortSignal.timeout(8000)});
+      const r=await fetch(url,{signal:AbortSignal.timeout(opts.timeout||6000)});
       if(r.ok){
         const t=await r.text();
         if(t&&t.length>2&&(!opts.validate||opts.validate(t))){
@@ -1996,7 +2009,7 @@ async function smartFetch(url,opts){
   }
   /* carrera de proxies */
   try{
-    const t=await raceFetch(url,opts.validate);
+    const t=await raceFetch(url,opts.validate,{timeout:opts.timeout,stagger:opts.stagger});
     FETCH_CACHE[url]={v:t,t:Date.now()};return t;
   }catch(e){
     if(FETCH_CACHE[url])return FETCH_CACHE[url].v; /* copia vieja mejor que nada */
@@ -6456,6 +6469,10 @@ function raceFetch(url,validate,opts){
         .then(txt=>{
           clearTimeout(timer);pending--;
           if(settled)return;
+          /* allorigins/get envuelve la respuesta en {"contents":"..."} */
+          if(txt&&txt.charAt(0)==='{'){
+            try{const w=JSON.parse(txt);if(w&&typeof w.contents==='string')txt=w.contents;}catch(e){}
+          }
           if(txt&&txt.length>2&&(!validate||validate(txt))){
             settled=true;_prxNote(i,true,Date.now()-t0);
             ctrls.forEach(c=>{if(c!==ac){try{c.abort();}catch(e){}}});
@@ -6660,6 +6677,88 @@ async function fetchLive(a){
   return {p,prev,cur:normCur(m.currency),t:r.t,c:r.c,src:'Yahoo'};
 }
 
+/* ════ v13.3 · LOTE YAHOO SPARK: todos los precios en UNA petición ════
+   Antes: una petición por activo (17 con los cerrados) a través de
+   proxies CORS lentos o caídos; cada fallo esperaba hasta 9 s por host.
+   Ahora: spark devuelve precio, cierre anterior y serie de 5 días de
+   todos los símbolos (y los tipos de cambio) en una sola respuesta.
+   Reintentos con backoff alternando query1/query2. */
+async function fetchSparkBatch(list){
+  const syms=[...new Set(list.map(a=>a.ticker).filter(Boolean))];
+  if(!syms.length)return {};
+  const curs=new Set();
+  list.forEach(a=>{let c=assetCurrency(a);if(c==='GBp'||c==='GBX')c='GBP';if(c&&c!=='EUR')curs.add(c);});
+  const fxSyms=[...curs].map(c=>'EUR'+c+'=X');
+  const all=syms.concat(fxSyms);
+  const hosts=['query1.finance.yahoo.com','query2.finance.yahoo.com'];
+  for(let attempt=0;attempt<3;attempt++){
+    const host=hosts[attempt%2];
+    const url='https://'+host+'/v8/finance/spark?symbols='+all.map(encodeURIComponent).join(',')+'&range=5d&interval=1d';
+    try{
+      const txt=await smartFetch(url,{cache:0,timeout:8000,stagger:900,
+        validate:t=>t.indexOf('fulldayPrice')>=0||t.indexOf('"close"')>=0});
+      const j=JSON.parse(txt);
+      if(j&&typeof j==='object'&&Object.keys(j).length){
+        /* tipos de cambio del mismo lote */
+        fxSyms.forEach(fs=>{
+          const v=j[fs];const px=v&&(+v.fulldayPrice||(v.close&&v.close[v.close.length-1]));
+          if(px>0){
+            const c=fs.slice(3,6),rate=1/px,old=FX_RATES[c];
+            if(!(old>0)||Math.abs(rate/old-1)<=0.15)FX_RATES[c]=rate;
+          }
+        });
+        const out={};
+        list.forEach(a=>{
+          const v=a.ticker&&j[a.ticker];
+          if(!v)return;
+          const cl=(v.close||[]).filter(x=>x!=null&&isFinite(x)&&x>0);
+          let px=+v.fulldayPrice;
+          if(!(px>0)&&cl.length)px=cl[cl.length-1];
+          if(!(px>0))return;
+          const prev=cl.length>1?cl[cl.length-2]:null;
+          out[a.id]={p:px,prev:prev>0?prev:null,cur:assetCurrency(a),src:'Yahoo'};
+        });
+        if(Object.keys(out).length)return out;
+      }
+    }catch(e){}
+    if(attempt<2)await new Promise(r=>setTimeout(r,600*(attempt+1)));
+  }
+  return {};
+}
+
+/* ════ v13.3 · FOTO DE PRECIOS PRIVADA (GitHub Actions) ════
+   Un workflow en el repo privado de sincronización descarga los
+   precios de Yahoo cada 20 min en horario de mercado y deja
+   precios.json junto a operaciones.json. Leerlo es una petición
+   directa a la API de GitHub con el token ya guardado: sin proxies
+   CORS, rápido y fiable. La foto lleva su hora; si es vieja se
+   intenta además la descarga en vivo. */
+async function fetchPrivatePrices(list){
+  try{
+    const c=(typeof syncConfig==='function')?syncConfig():{url:'',token:''};
+    if(!c.url||c.url.indexOf('operaciones.json')<0)return null;
+    const url=c.url.replace('operaciones.json','precios.json');
+    const headers={'Accept':'application/json'};
+    if(c.token)headers['Authorization']='Bearer '+c.token;
+    const res=await fetch(url,{headers,cache:'no-store',signal:AbortSignal.timeout(6000)});
+    if(!res.ok)return null;
+    let data=await res.json();
+    if(data&&typeof data.content==='string'&&!data.prices){
+      const bin=atob(data.content.replace(/\s/g,''));
+      const bytes=Uint8Array.from(bin,ch=>ch.charCodeAt(0));
+      data=JSON.parse(new TextDecoder('utf-8').decode(bytes));
+    }
+    if(!data||!data.prices)return null;
+    if(data.fx)Object.keys(data.fx).forEach(k=>{if(data.fx[k]>0)FX_RATES[k]=data.fx[k];});
+    const out={ts:data.ts||0,byId:{}};
+    list.forEach(a=>{
+      const v=a.ticker&&data.prices[a.ticker];
+      if(v&&v.p>0)out.byId[a.id]={p:v.p,prev:v.prev>0?v.prev:null,cur:v.cur||assetCurrency(a),src:'Yahoo · foto'};
+    });
+    return out;
+  }catch(e){return null;}
+}
+
 /* CoinGecko en UNA petición para todas las criptos (respaldo). */
 async function cryptoBatch(list){
   const ids=[...new Set(list.map(a=>a.cg).filter(Boolean))];
@@ -6672,13 +6771,13 @@ async function cryptoBatch(list){
 }
 
 /* Guarda un dato en vivo en el activo y en LIVE. */
-function applyLive(a,d){
+function applyLive(a,d,ts){
   a.price=d.p;
   if(d.cur)a.currency=d.cur;
   delete a.needsPriceSync;
-  a.pxTs=Date.now();
+  a.pxTs=ts||Date.now();
   a.pxSrc=d.src||'';
-  const L={p:d.p,prev:d.prev||null,cur:d.cur||assetCurrency(a),ts:Date.now(),src:d.src||''};
+  const L={p:d.p,prev:d.prev||null,cur:d.cur||assetCurrency(a),ts:ts||Date.now(),src:d.src||''};
   if(d.t&&d.t.length>1){L.t=d.t;L.c=d.c;}
   LIVE[a.id]=L;
 }
@@ -6755,7 +6854,10 @@ async function syncPrices(opts){
     const t0=Date.now();
     /* activos con posición o con operaciones primero; luego el resto */
     const withOps=new Set(DB.ops.map(o=>o.aid));
-    const list=DB.assets.filter(a=>(a.ticker||a.cg)&&withOps.has(a.id));
+    /* v13.3: solo posiciones abiertas (las cerradas no necesitan precio
+       y eran la mayoría de peticiones y de fallos) */
+    let list=DB.assets.filter(a=>(a.ticker||a.cg)&&withOps.has(a.id)&&assetMetrics(a).units>1e-9);
+    if(!list.length)list=DB.assets.filter(a=>(a.ticker||a.cg)&&withOps.has(a.id));
     list.sort((x,y)=>assetMetrics(y).valOpen-assetMetrics(x).valOpen);
     if(!list.length){renderFreshness();return {upd:0,fail:0,failed:[],ms:0};}
     SYNC_UI.start(list.length);
@@ -6763,7 +6865,22 @@ async function syncPrices(opts){
     const fxP=loadFxFast().then(()=>liveFx(list)).catch(()=>{});
     const cgP=cryptoBatch(list.filter(a=>a.cg));
     let done=0,ok=0;const failed=[];
-    await pool(list,6,async a=>{
+    /* 1) foto privada (rápida y fiable) y, si hace falta, lote en vivo */
+    const snap=await fetchPrivatePrices(list).catch(()=>null);
+    const snapAge=snap&&snap.ts?Date.now()-snap.ts:Infinity;
+    let batch={};
+    if(opts.manual||snapAge>45*60000||!snap||Object.keys(snap.byId).length<list.length)
+      batch=await fetchSparkBatch(list).catch(()=>({}));
+    const rest=[];
+    list.forEach(a=>{
+      const live=batch[a.id],foto=snap&&snap.byId[a.id];
+      if(live){applyLive(a,live);delete a.pxTry;delete a.pxErr;ok++;done++;}
+      else if(foto){applyLive(a,foto,snap.ts||Date.now());delete a.pxTry;delete a.pxErr;ok++;done++;}
+      else rest.push(a);
+    });
+    if(done){SYNC_UI.progress(done,list.length);scheduleLiveRender();}
+    /* 2) respaldo por activo solo para los que falten, en paralelo */
+    await pool(rest,4,async a=>{
       let d=null;
       try{d=await fetchLive(a);}catch(e){}
       if(!d&&a.cg){
