@@ -1126,9 +1126,9 @@ button:focus-visible,[onclick]:focus-visible{outline:2px solid var(--c);outline-
     <div class="pv-rng" id="h2-rng"></div>
   </div>
   <div class="sgrid">
-    <div class="sc"><div class="sl">TOTAL INVERTIDO<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('total-invertido')">?</span></div><div class="sv hide-val sm" id="s-inv">&mdash;</div><div class="sv-sub hide-val" id="s-inv-act">&mdash;</div></div>
-    <div class="sc"><div class="sl">GANANCIA POS. ACTUAL<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('ganancia-total')">?</span></div><div class="sv g hide-val sm" id="s-gain">&mdash;</div><div class="sv-sub2 hide-val" id="s-gain-hist">&mdash;</div></div>
-    <div class="sc"><div class="sl">RENT. POS. ACTUAL<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('rent-total')">?</span></div><div class="sv g" id="s-tot">&mdash;</div></div>
+    <div class="sc"><div class="sl">TOTAL INVERTIDO<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('total-invertido')">?</span></div><div class="sv hide-val sm" id="s-inv">&mdash;</div></div>
+    <div class="sc"><div class="sl">GANANCIA HIST&Oacute;RICA<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('ganancia-total')">?</span></div><div class="sv g hide-val sm" id="s-gain">&mdash;</div></div>
+    <div class="sc"><div class="sl">RENT. HIST&Oacute;RICA<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('rent-total')">?</span></div><div class="sv g" id="s-tot">&mdash;</div></div>
     <div class="sc"><div class="sl">REALIZADO<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('realizado')">?</span></div><div class="sv hide-val sm" id="s-real">&mdash;</div><div class="sv-sub2 hide-val" id="s-real-net">&mdash;</div></div>
     <div class="sc">
       <div class="sl">CAGR ANUAL<span class="note-ic note-ic-r" onclick="event.stopPropagation();explain('cagr-media')">?</span></div>
@@ -1477,7 +1477,7 @@ function searchCompanies(query){
 }
 'use strict';
 /* ════ MI CARTERA v7 ════ */
-const APP_VERSION='v13.4';      /* visible en header y Ajustes */
+const APP_VERSION='v13.5';      /* visible en header y Ajustes */
 
 /* Color de cada tipo de activo: paleta categórica validada (orden fijo, el
    color sigue al tipo, nunca a su posición en la lista). */
@@ -1811,17 +1811,19 @@ function calcCAGR(filterType){
 }
 /* [v13] currentYearReturn → reemplazada en v13.js */
 function distribution(){
-  /* Distribución por tipo: usa el VALOR DE LA POSICIÓN ABIERTA actual
-     (lo que tienes hoy), no incluye lo ya vendido. */
+  /* Distribución por tipo (panel): el peso % usa el valor actual de lo
+     que tienes hoy; la rentabilidad mostrada es la HISTÓRICA del tipo
+     (realizado + latente sobre todo lo invertido), como el resto del panel.
+     La rentabilidad de cada posición desde que está abierta va en Cartera. */
   const tot=portfolioTotals().valOpen,m={};
   DB.assets.forEach(a=>{
-    const mm=assetMetrics(a);if(mm.valOpen<=0)return;
-    if(!m[a.type])m[a.type]={val:0,inv:0};
-    m[a.type].val+=mm.valOpen;m[a.type].inv+=mm.openCost;
+    const mm=assetMetrics(a);
+    if(!m[a.type])m[a.type]={val:0,inv:0,histVal:0};
+    m[a.type].val+=mm.valOpen;m[a.type].inv+=mm.inv;m[a.type].histVal+=mm.val;
   });
-  return Object.entries(m).map(([tp,d])=>({
+  return Object.entries(m).filter(([,d])=>d.val>0||d.inv>0).map(([tp,d])=>({
     type:tp,val:d.val,inv:d.inv,pct:tot>0?d.val/tot:0,
-    rent:d.inv>0?(d.val-d.inv)/d.inv:0,color:TC[tp]||'#8493a8',
+    rent:d.inv>0?(d.histVal-d.inv)/d.inv:0,color:TC[tp]||'#8493a8',
   })).sort((a,b)=>b.val-a.val);
 }
 function assetAnnualReturns(aid){
@@ -4944,23 +4946,23 @@ const PANEL_GLOSSARY={
   'total-invertido':{
     t:'Total invertido',
     q:'¿Qué es?',
-    a:'Todo el dinero que has aportado de tu bolsillo a tus inversiones <b>desde el inicio</b>, incluyendo posiciones ya vendidas. <br><br><b>Activas</b>: el coste actual solo de las posiciones que aún tienes abiertas (lo que pagaste por las unidades que conservas).',
-    h:'Total = suma de todas las compras (precio × unidades + comisiones). Activas = coste medio × unidades aún en cartera.',
-    n:'La diferencia entre los dos te dice cuánto has rotado: si "Activas" es mucho menor que "Total", has vendido y reinvertido mucho.'
+    a:'Todo el dinero que has aportado de tu bolsillo a tus inversiones <b>desde el inicio</b>, incluyendo posiciones ya vendidas.',
+    h:'Suma de todas las compras (precio × unidades + comisiones) de toda tu historia.',
+    n:'Es la base sobre la que se calcula la rentabilidad histórica del panel. La rentabilidad de cada posición desde que está abierta se ve en el apartado Cartera.'
   },
   'ganancia-total':{
-    t:'Ganancia posición actual',
+    t:'Ganancia histórica',
     q:'¿Qué es?',
-    a:'Beneficio o pérdida de las posiciones que tienes abiertas ahora, en euros.',
-    h:'Valor actual de tus posiciones abiertas − coste FIFO de los lotes que quedan en cartera. No incluye ciclos cerrados ni ventas parciales anteriores; el histórico completo va en pequeño debajo y en el historial de cada activo.',
+    a:'Beneficio o pérdida total de toda tu historia inversora, en euros: lo ya realizado en ventas más la ganancia latente de lo que aún tienes.',
+    h:'(Valor actual de tus posiciones + todo lo recibido por ventas e ingresos) − todo lo invertido en compras, comisiones incluidas.',
     n:'Verde = ganancia; rojo = pérdida.'
   },
   'rent-total':{
-    t:'Rent. posición actual',
+    t:'Rent. histórica',
     q:'¿Qué es?',
-    a:'Rentabilidad solo de las posiciones que tienes abiertas ahora, desde que se abrió cada ciclo actual.',
-    h:'Ganancia de la posición actual ÷ coste FIFO de los lotes en cartera. Excluye ciclos cerrados y ventas parciales anteriores.',
-    n:'El resultado histórico completo (con lo ya vendido) se muestra en pequeño bajo la ganancia y en el historial completo de cada activo.'
+    a:'Rentabilidad total histórica: ganancia histórica ÷ total invertido desde el inicio.',
+    h:'Incluye ciclos cerrados, ventas parciales y posiciones abiertas. No es anualizada; para eso está el CAGR.',
+    n:'La rentabilidad de cada posición desde que está abierta se ve por defecto en el apartado Cartera.'
   },
   'realizado':{
     t:'Realizado (acumulado)',
@@ -7691,10 +7693,8 @@ function refreshDashCardsOnly(){
   setText('h2-name',typeLabel(heroFilter));
   renderDayChip();
   setText('s-inv',fe(T.inv));
-  setText('s-inv-act','Activas: '+fe(T.openCost||0));
-  const sg=G('s-gain');if(sg){sg.textContent=(T.openGain>=0?'+':'−')+fe(Math.abs(T.openGain));sg.className='sv hide-val sm '+(T.openGain>=0?'g':'r');}
-  const sgh=G('s-gain-hist');if(sgh)sgh.textContent='Histórico completo: '+(T.histGain>=0?'+':'−')+fe(Math.abs(T.histGain));
-  const st=G('s-tot');if(st){st.textContent=fpS(T.openPct);st.className='sv '+(T.openPct>=0?'g':'r');}
+  const sg=G('s-gain');if(sg){sg.textContent=(T.histGain>=0?'+':'−')+fe(Math.abs(T.histGain));sg.className='sv hide-val sm '+(T.histGain>=0?'g':'r');}
+  const st=G('s-tot');if(st){st.textContent=fpS(T.histPct);st.className='sv '+(T.histPct>=0?'g':'r');}
   const sr=G('s-real');
   if(sr){
     sr.textContent=(T.realizedPL>=0?'+':'−')+fe(Math.abs(T.realizedPL));
